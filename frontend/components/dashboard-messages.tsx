@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Archive, Ban, Flag, House, ArrowLeft, BadgeCheck, Check, CheckCheck, MessageSquare, MoreVertical, Paperclip, Search, SendHorizontal, Smile, X } from 'lucide-react';
+import { Archive, Ban, Flag, House, ArrowLeft, BadgeCheck, Check, CheckCheck, MessageCircle, MessageSquare, MoreVertical, Paperclip, Search, SendHorizontal, Smile, X } from 'lucide-react';
 import { decryptMessage, encryptMessage, prepareIdentity, type ChatIdentity } from './chat-crypto';
 
 type Person = { id: string; display_name: string | null; avatar_url: string | null; location?: string | null; role: string; is_phone_verified: boolean };
@@ -93,7 +93,7 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
     return matches && `${name(person)} ${item.preview}`.toLowerCase().includes(search.trim().toLowerCase());
   });
   const unread = feed?.items.filter(item => !item.participants.find(p => p.user.id === userId)?.is_archived).reduce((sum, item) => sum + (item.participants.find(p => p.user.id === userId)?.unread_count || 0), 0);
-  return <div className={variant === 'lister' ? 'lister-messages-page' : undefined}>
+  return <div className={variant === 'lister' ? 'lister-messages-page' : 'seeker-messages-page'}>
     {variant === 'lister' && <header className="lister-messages-heading"><h1>Messages &amp; Enquiries</h1><p>Connect with seekers and keep every enquiry in one place.</p></header>}
     <div className={`dashboard-messages ${selected ? 'chat-is-open' : ''}`}>
     <section className="chat-inbox" aria-label="Conversations">
@@ -112,7 +112,14 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
       }) : <p className="chat-empty">{search || category !== 'all' ? 'No conversations match your search.' : 'No conversations yet. Messages from roommates and listers will appear here.'}</p>}</div>}
       {feed && feed.pages > 1 && <nav className="chat-pagination" aria-label="Conversation pages"><button disabled={page <= 1} onClick={() => { setPage(value => value - 1); setActive(null); }}>Previous</button><span>{page} / {feed.pages}</span><button disabled={page >= feed.pages} onClick={() => { setPage(value => value + 1); setActive(null); }}>Next</button></nav>}
     </section>
-    {selected ? <ChatThread variant={variant} key={`${selected.id}:${initialDraft || ""}`} initialDraft={selected.id === initialConversation ? initialDraft : undefined} conversation={selected} userId={userId} identity={identity} keyError={keyError} request={request} onBack={() => setActive(null)} onUpdate={() => setRetry(value => value + 1)} /> : <section className="chat-no-selection"><MessageSquare size={34} /><h2>Your messages</h2><p>Select a conversation to start chatting.</p>{keyError && <p className="chat-error" role="alert">{keyError}</p>}</section>}
+    {selected ? <ChatThread variant={variant} key={`${selected.id}:${initialDraft || ""}`} initialDraft={selected.id === initialConversation ? initialDraft : undefined} conversation={selected} userId={userId} identity={identity} keyError={keyError} request={request} onBack={() => setActive(null)} onUpdate={() => setRetry(value => value + 1)} /> : <section className={variant === 'seeker' ? 'chat-no-selection seeker-chat-prompt' : 'chat-no-selection'}>
+      {variant === 'seeker' ? <>
+        <MessageCircle size={48} strokeWidth={0.8} aria-hidden="true" />
+        <h2>Select a conversation</h2>
+        <p>Choose a conversation from the list to start messaging.</p>
+      </> : <><MessageSquare size={34} /><h2>Your messages</h2><p>Select a conversation to start chatting.</p></>}
+      {keyError && <p className="chat-error" role="alert">{keyError}</p>}
+    </section>}
   </div></div>;
 }
 

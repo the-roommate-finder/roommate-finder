@@ -51,6 +51,10 @@
 .chat-empty { color: #686870; font-size: 14px; line-height: 1.6; padding: 24px 8px; }
 .chat-no-selection { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; padding: 40px; text-align: center; background: white; color: #666; }
 .chat-no-selection h2 { font-size: 20px; font-weight: 500; }
+.seeker-chat-prompt { padding-bottom: calc(40px + 18dvh); gap: 0; color: #171717; }
+.seeker-chat-prompt > svg { color: #787878; }
+.seeker-chat-prompt h2 { margin: 16px 0 8px; font-size: 16px; line-height: 24px; font-weight: 400; }
+.seeker-chat-prompt > p { font-size: 12px; line-height: 18px; }
 .chat-emoji { display: flex; flex-wrap: wrap; gap: 8px; position: absolute; bottom: calc(100% - 8px); left: 0; background: white; padding: 10px; border: 1px solid #ddd; border-radius: 12px; box-shadow: 0 4px 20px #0001; }
 .chat-emoji button { border: 0; background: transparent; padding: 6px; font-size: 20px; }
 .chat-pagination { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 14px; margin-top: auto; font-size: 12px; }
@@ -71,6 +75,18 @@
 .chat-profile-link { display: flex; align-items: center; gap: 10px; min-width: 0; border-radius: 8px; }
 .chat-profile-link:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .chat-profile-link > div { min-width: 0; }
+
+.seeker-messages-page .chat-inbox h1 { font-size: 18px; }
+.seeker-messages-page .chat-search input::placeholder,
+.seeker-messages-page .chat-compose-input textarea::placeholder { color: #262626; opacity: 1; }
+.seeker-messages-page .chat-conversation.is-selected { background: transparent; }
+.seeker-messages-page .chat-thread-header { padding-bottom: 18px; }
+.seeker-messages-page .chat-profile-link .chat-verified { margin-inline-start: 12px; }
+.seeker-messages-page .chat-options > button { padding-inline: 0; }
+.seeker-messages-page .chat-message { margin-bottom: 10px; }
+.seeker-messages-page .chat-message > p { border-radius: 10px; }
+.seeker-messages-page .chat-compose-input .lucide-paperclip { transform: rotate(-45deg); }
+.seeker-messages-page .chat-send:disabled { background: #00003c; opacity: 1; }
 
 .lister-messages-page { padding: 32px; }
 .lister-messages-heading { margin-bottom: 24px; }
