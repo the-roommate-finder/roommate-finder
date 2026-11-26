@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { communities, faqs, plans } from './landing-data';
 import { DesignIcon } from './design-icon';
 
@@ -17,7 +18,7 @@ export function LandingAbout() {
     <section className="landing-communities" aria-labelledby="communities-heading" data-node-id="1226:11635">
       <div className="landing-section-heading"><p>Who Uses Our Platform?</p><h2 id="communities-heading">Designed for Shared Communities</h2></div>
       <div className="landing-three-columns">{communities.map(item => <article key={item.slot}>
-        <div className="community-photo" data-asset-slot={`community-${item.slot}-image`} aria-hidden="true" />
+        <div className="community-photo" data-asset-slot={`community-${item.slot}-image`}><Image src={item.image} alt="" width={411} height={180} /></div>
         <div className="community-copy"><p className="community-label">{item.label}</p><h3>{item.title}</h3><p>{item.body}</p></div>
       </article>)}</div>
     </section>

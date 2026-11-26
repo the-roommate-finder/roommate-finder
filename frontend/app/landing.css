@@ -139,7 +139,8 @@
 .landing-communities { max-width:1440px; margin:auto; padding:70px 80px; }
 .landing-communities .landing-three-columns { margin-top:64px; gap:24px; }
 .landing-communities article { border-radius:20px; overflow:hidden; background:white; }
-.community-photo { height:180px; background:#e9edf0; }
+.community-photo { height:180px; background:#e9edf0; overflow:hidden; }
+.community-photo img { display:block; width:100%; height:100%; object-fit:cover; }
 .community-copy { padding:24px; }
 .community-copy .community-label { margin:0 0 4px; font-family:'Manrope Variable',sans-serif; color:#9b7300; font-size:12px; line-height:16px; }
 .community-copy h3 { margin:0; font-family:'DM Serif Text',serif; font-size:22px; line-height:30px; }

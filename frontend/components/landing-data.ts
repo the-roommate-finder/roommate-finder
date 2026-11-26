@@ -1,4 +1,3 @@
-// Static explanatory copy; live listing data comes from the backend.
 export const steps = [
   { title: 'Create Your Profile', body: 'Specify your rent budget, preferred Lagos/Abuja/PH locations, and daily habits (smoking, working hours, hosting policy).' },
   { title: 'Browse Real Matches', body: 'Browse roommates and open rooms by location, budget, and lifestyle to find people who share your living preferences.' },
@@ -6,9 +5,9 @@ export const steps = [
 ];
 
 export const communities = [
-  { slot: 'students', label: 'Campus Splitters', title: 'Students', body: 'University and polytechnic students looking to split off-campus rent near UNILAG, UI, UNN, and more.' },
-  { slot: 'professionals', label: 'Working Adults', title: 'Young Professionals', body: 'Corporate climbers seeking affordable flatshares close to commercial zones like Lekki, Victoria Island, or Central Business Districts.' },
-  { slot: 'relocators', label: 'City Newcomers', title: 'Relocators', body: 'People transitioning to a completely new Nigerian city who need a roommate and an easy soft-landing arrangement.' },
+  { slot: 'students', image: '/students.svg', label: 'Campus Splitters', title: 'Students', body: 'University and polytechnic students looking to split off-campus rent near UNILAG, UI, UNN, and more.' },
+  { slot: 'professionals', image: '/young-pro.svg', label: 'Working Adults', title: 'Young Professionals', body: 'Corporate climbers seeking affordable flatshares close to commercial zones like Lekki, Victoria Island, or Central Business Districts.' },
+  { slot: 'relocators', image: '/relocator.svg', label: 'City Newcomers', title: 'Relocators', body: 'People transitioning to a completely new Nigerian city who need a roommate and an easy soft-landing arrangement.' },
 ];
 
 export const plans = [
