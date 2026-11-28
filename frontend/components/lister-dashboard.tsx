@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ListerAnalytics } from './lister-analytics';
 import { ListerPropertyDetails } from './lister-property-details';
 import { useRouter } from 'next/navigation';
 import { SecuritySettings } from './security-settings';
@@ -135,8 +136,8 @@ export function ListerDashboard({ listingId, user, initialView = 'home', initial
       {view === 'messages' ? profileConversation ? <main className="dashboard-profile-main"><ChatProfile conversationId={profileConversation} /></main> : <DashboardMessages variant="lister" userId={user.id} initialConversation={initialConversation} initialParticipant={initialParticipant} initialDraft={initialDraft} /> : <main className={`lister-content ${manageListings ? 'lister-management-content' : ''}`}>
         {actionError && <p className="lister-error" role="alert">{actionError}</p>}
         {notice && <p className="lister-success" role="status">{notice}</p>}
-        {listingId && view === 'listings' ? !listings ? <p role="status">{error || 'Loading property details…'}</p> : listings.find(item => item.id === listingId) ? <ListerPropertyDetails key={listingId} listing={listings.find(item => item.id === listingId)!} busy={busy} onEdit={setEditor} onAvailability={item => void changeAvailability([item.id], !item.is_available)} onDeleted={() => { setListings(previous => previous?.filter(item => item.id !== listingId) || []); router.push('/dashboard?view=listings'); }} /> : <p>Listing not found. <Link href="/dashboard?view=listings">Back to My Listings</Link></p> : (view === 'home' || view === 'listings' || view === 'analytics') && <>
-          <section className="lister-welcome"><div><h1 id={manageListings ? 'my-listings-heading' : undefined}>{view === 'home' ? `${greeting}, ${name} 👋` : view === 'listings' ? 'My Listings' : 'Listing analytics'}</h1>{!manageListings && <p>{view === 'analytics' ? 'Lifetime views for your current property listings.' : 'Manage your properties, track performance and connect with potential seekers'}</p>}</div>{newListing}</section>
+        {listingId && view === 'listings' ? !listings ? <p role="status">{error || 'Loading property details…'}</p> : listings.find(item => item.id === listingId) ? <ListerPropertyDetails key={listingId} listing={listings.find(item => item.id === listingId)!} busy={busy} onEdit={setEditor} onAvailability={item => void changeAvailability([item.id], !item.is_available)} onDeleted={() => { setListings(previous => previous?.filter(item => item.id !== listingId) || []); router.push('/dashboard?view=listings'); }} /> : <p>Listing not found. <Link href="/dashboard?view=listings">Back to My Listings</Link></p> : view === 'analytics' ? <ListerAnalytics listings={listings} /> : (view === 'home' || view === 'listings') && <>
+          <section className="lister-welcome"><div><h1 id={manageListings ? 'my-listings-heading' : undefined}>{view === 'home' ? `${greeting}, ${name} 👋` : 'My Listings'}</h1>{!manageListings && <p>Manage your properties, track performance and connect with potential seekers</p>}</div>{newListing}</section>
           {!user.is_profile_complete && <p className="lister-complete">Finish your lister profile to help people get to know you. <Link href="/create-profile">Complete profile <ArrowRight size={15} /></Link></p>}
           {error && <p className="lister-error" role="alert">{error} <button onClick={() => setRefresh(value => value + 1)}>Try again</button></p>}
           {chatError && <p className="lister-error" role="alert">Messaging totals unavailable. <button onClick={() => setRefresh(value => value + 1)}>Try again</button></p>}
