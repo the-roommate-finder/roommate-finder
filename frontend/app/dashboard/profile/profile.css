@@ -111,3 +111,5 @@
   .my-profile-danger button { font-size: 16px; gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .my-profile-switch span { transition: none; } }
+
+.lister-own-profile { --dashboard-blue: #000080; }

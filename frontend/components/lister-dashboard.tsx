@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ListerAnalytics } from './lister-analytics';
+import { DashboardProfile } from './dashboard-profile';
 import { ListerPropertyDetails } from './lister-property-details';
 import { useRouter } from 'next/navigation';
 import { SecuritySettings } from './security-settings';
@@ -11,7 +12,7 @@ import { BlockedUsers } from './blocked-users';
 import { PrivacyPreferences } from './privacy-preferences';
 import { HelpSupport } from './help-support';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Bell, ChartNoAxesColumn, CircleCheck, ChevronDown, CircleHelp, Eye, House, LayoutGrid, LogOut, Menu, MessageSquare, MoreHorizontal, Search, UserRound, X } from 'lucide-react';
+import { ArrowRight, Bell, ChartNoAxesColumn, CircleCheck, ChevronDown, CircleHelp, Eye, House, LayoutGrid, Menu, MessageSquare, MoreHorizontal, Search, UserRound, X } from 'lucide-react';
 import { ChatProfile } from './chat-profile';
 import { DashboardMessages } from './dashboard-messages';
 import { Skeleton, ListingSkeletonRows, ConversationSkeleton } from './dashboard-skeleton';
@@ -164,7 +165,7 @@ export function ListerDashboard({ listingId, user, initialView = 'home', initial
             {conversations?.length ? conversations.map(item => { const person = item.participants.find(participant => participant.user.id !== user.id)?.user; const unread = item.participants.find(participant => participant.user.id === user.id)?.unread_count || 0; return <Link className="lister-inquiry" href={`/dashboard/messages?conversation=${item.id}`} key={item.id}><span className="lister-avatar">{initials(person?.display_name || 'Member')}</span><div><strong>{person?.display_name || 'Roommate Finder member'}</strong><p>{unread ? `${unread} unread ${unread === 1 ? 'message' : 'messages'}` : 'Open conversation'}</p><small>View encrypted messages securely in your inbox</small></div><time>{item.last_message_at ? new Date(item.last_message_at).toLocaleDateString([], { day: 'numeric', month: 'short' }) : ''}</time></Link>; }) : !conversations && !chatError ? <ConversationSkeleton /> : <p className="lister-empty">{chatError ? 'Conversations could not be loaded.' : 'No conversations yet. Messages from interested members will appear here.'}</p>}
           </section></div>}
         </>}
-        {view === 'settings' && !profileSettings && <section className="lister-settings"><h1>Profile</h1><p>Manage your lister account and property business details.</p><Link href="/create-profile?edit=1">Edit lister profile <ArrowRight size={18} /></Link><Link href="/dashboard/profile/security">Password &amp; security <ArrowRight size={18} /></Link><Link href="/dashboard/profile/account-management">Account management <ArrowRight size={18} /></Link><Link href="/dashboard/profile/notifications">Notification preferences <ArrowRight size={18} /></Link><Link href="/dashboard/profile/blocked-users">Blocked users <ArrowRight size={18} /></Link><button className="lister-profile-logout" disabled={loggingOut} onClick={logout}><LogOut size={18} />{loggingOut ? 'Logging out…' : 'Log Out'}</button></section>}
+        {view === 'settings' && !profileSettings && <DashboardProfile listerActivity={{ listings: listings?.length, published, views }} onLogout={logout} loggingOut={loggingOut} onNotifications={() => router.push('/dashboard/profile/notifications')} />}
         {profileSettings === 'security' && <SecuritySettings />}
         {profileSettings === 'account-management' && <AccountManagement />}
         {profileSettings === 'notifications' && <NotificationPreferences />}
