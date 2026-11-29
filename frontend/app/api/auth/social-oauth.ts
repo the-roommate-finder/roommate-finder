@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-type Provider = 'google' | 'apple';
+const consentOrigins = {
+  google: 'https://accounts.google.com',
+  apple: 'https://appleid.apple.com',
+  facebook: 'https://www.facebook.com',
+} as const;
+type Provider = keyof typeof consentOrigins;
 
 export async function startOAuth(request: NextRequest, provider: Provider) {
   const origin = process.env.FRONTEND_ORIGIN || request.nextUrl.origin;
@@ -19,7 +24,7 @@ export async function startOAuth(request: NextRequest, provider: Provider) {
     }
     const consent = new URL(data.auth_url);
     const state = consent.searchParams.get('state');
-    if (consent.origin !== (provider === 'apple' ? 'https://appleid.apple.com' : 'https://accounts.google.com') || !state) throw new Error('Invalid authorization URL');
+    if (consent.origin !== consentOrigins[provider] || !state) throw new Error('Invalid authorization URL');
     const response = NextResponse.json({ auth_url: consent.href }, { headers: { 'Cache-Control': 'no-store' } });
     response.cookies.set(`rmf_${provider}_state`, state, {
       httpOnly: true, secure: provider === 'apple' || process.env.NODE_ENV === 'production', sameSite: provider === 'apple' ? 'none' : 'lax', path: `/api/auth/${provider}/callback`, maxAge: 600,
@@ -59,6 +64,11 @@ export async function finishOAuth(request: NextRequest, provider: Provider) {
       body: JSON.stringify({ code, state }), cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(30000),
     });
     if (upstream.status === 422) return redirect('/role-selection');
+    if (provider === 'facebook' && upstream.status === 409) return redirect('/login?facebook=existing');
+    if (provider === 'facebook' && upstream.status === 400) {
+      const error = await upstream.json();
+      if (error.detail === 'Facebook email permission is required.') return redirect('/login?facebook=email');
+    }
     if (!upstream.ok) return redirect(`/login?${provider}=failed`);
     const data = await upstream.json();
     if (!data.access_token || !data.refresh_token || !data.user) return redirect(`/login?${provider}=failed`);

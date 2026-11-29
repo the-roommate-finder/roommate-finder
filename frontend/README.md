@@ -105,7 +105,7 @@ reads its token, validates the new password and confirmation, then sends
 a fresh reset email. Success clears stale session cookies and links to login;
 the backend revokes sessions. Reset pages use no-referrer and noindex metadata.
 Seeker login opens `/dashboard` for completed profiles and `/create-profile` otherwise.
-Google and Apple sign-in use the same dashboard and profile routing for seekers and listers.
+Google, Apple, and Facebook sign-in use the same dashboard and profile routing for seekers and listers.
 For signup, select the role first. Register the frontend
 callback URL with Google and configure the credentials in the backend environment
 as described in the backend README.
@@ -434,7 +434,7 @@ with the development server so Next permits the browser's development origin.
 
 ### Profile age requirement
 
-Email, Google, and Apple signup collect the account role. Seekers and listers enter their date of birth
+Email, Google, Apple, and Facebook signup collect the account role. Seekers and listers enter their date of birth
 during profile setup. Completing a profile requires a birthday at least 18 years ago,
 including the user's 18th birthday. Existing birthdays are prefilled when editing.
 

@@ -21,11 +21,11 @@ export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: '
     if (!response.ok) throw new Error(data.message || 'Unable to complete your request. Please try again.');
     return data;
   }
-  async function startSocial(provider: 'google' | 'apple') {
+  async function startSocial(provider: 'Google' | 'Apple' | 'Facebook') {
     setError(''); setNotice('');
     setBusy(true);
     try {
-      const result = await request(provider, signup ? { role } : {});
+      const result = await request(provider.toLowerCase(), signup ? { role } : {});
       window.location.assign(result.auth_url);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Unable to start sign-in.');
@@ -68,10 +68,10 @@ export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: '
     {(error || notice) && <p className={`form-feedback ${error ? 'error' : 'success'}`} role={error ? 'alert' : 'status'}>{error || notice}</p>}
     <div className="auth-divider"><span />Or<span /></div>
     <div className="social-buttons">
-      {(['Google', 'Apple'] as const).map(provider => (
+      {(['Google', 'Apple', 'Facebook'] as const).map(provider => (
         <button key={provider} type="button" className="social-button" disabled={busy}
           aria-label={`Continue with ${provider}`} title={`Continue with ${provider}`}
-          onClick={() => startSocial(provider === 'Apple' ? 'apple' : 'google')}>
+          onClick={() => startSocial(provider)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/icons/${provider.toLowerCase()}.svg`} alt="" width={22} height={22} />
         </button>
