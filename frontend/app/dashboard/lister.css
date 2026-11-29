@@ -1,5 +1,5 @@
 .workspace-loading { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #f7f8fa; }
-.lister-workspace { --lister-blue: #000080; --lister-green: #00894a; --lister-ink: #252d28; --lister-muted: #767c76; color: var(--lister-ink); background: linear-gradient(to right, #000080 260px, #f7f8fa 260px); min-height: 100svh; font-family: 'Plus Jakarta Sans Variable', sans-serif; font-size: 13px; line-height: 1.5; }
+.lister-workspace { --lister-blue: #000080; --lister-green: #00894a; --lister-ink: #252d28; --lister-muted: #767c76; color: var(--lister-ink); background: #f7f8fa; min-height: 100svh; font-family: 'Plus Jakarta Sans Variable', sans-serif; font-size: 13px; line-height: 1.5; }
 .lister-workspace *, .lister-dialog * { box-sizing: border-box; }
 .lister-workspace button, .lister-workspace input, .lister-workspace select, .lister-workspace textarea { font: inherit; }
 .lister-workspace a { text-decoration: none; color: inherit; }
@@ -22,7 +22,7 @@
 .lister-help { display: flex; align-items: center; gap: 10px; padding: 0; color: #fff !important; font-size: 12px; }
 .lister-profile-logout { display: flex; align-items: center; gap: 10px; margin-top: 28px; border: 0; background: none; color: #b3261e; }
 .lister-main { margin-left: 260px; min-width: 0; }
-.lister-topbar { height: 96px; padding: 24px 36px; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid #e0e3dc; background: #fff; position: sticky; top: 0; z-index: 30; }
+.lister-topbar { height: 96px; padding: 24px 36px; display: flex; align-items: center; gap: 24px; position: sticky; top: 0; z-index: 30; }
 .lister-search { width: min(430px, 55%); display: flex; gap: 10px; align-items: center; border: 1px solid transparent; border-radius: 8px; background: #ededed; padding: 11px 13px; color: #767c76; }
 .lister-search input { border: none; background: none; min-width: 0; width: 100%; font-size: 12px; color: #252d28; }
 .lister-search input::placeholder { color: #505450; opacity: 1; }
@@ -173,12 +173,25 @@
 
 /* Desktop navigation and page content resize together on hover or focus.
    Touch devices retain the full navigation and existing mobile drawer. */
+@media (min-width: 901px) {
+  .lister-workspace { --rail-gap: 12px; padding-left: calc(2 * var(--rail-gap)); }
+  .lister-sidebar { inset: var(--rail-gap) auto var(--rail-gap) var(--rail-gap); }
+  .lister-workspace :is(.lister-sidebar, .workspace-skeleton-sidebar) {
+    border-radius: 18px;
+    box-shadow: 0 4px 16px #11114224;
+  }
+  .lister-workspace .workspace-skeleton-sidebar {
+    position: sticky;
+    top: var(--rail-gap);
+    height: calc(100dvh - 2 * var(--rail-gap));
+    margin: var(--rail-gap) var(--rail-gap) var(--rail-gap) calc(-1 * var(--rail-gap));
+  }
+}
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
-  .lister-workspace { background: linear-gradient(to right, #000080 80px, #f7f8fa 80px); }
   .lister-main { margin-left: 80px; transition: margin-left .2s ease; }
-  .lister-sidebar:is(:hover, :focus-within) ~ .lister-main { margin-left: 260px; }
+  .lister-sidebar:is(:hover, :focus-within) ~ .lister-main { margin-left: 184px; }
   .lister-sidebar { width: 80px; padding-inline: 12px; overflow-x: hidden; transition: width .2s ease, box-shadow .2s ease; }
-  .lister-sidebar:is(:hover, :focus-within) { width: 260px; box-shadow: 8px 0 24px #00000018; }
+  .lister-sidebar:is(:hover, :focus-within) { width: 184px; box-shadow: 8px 0 24px #00000018; }
   .lister-sidebar :is(nav a, nav button, .lister-help) { white-space: nowrap; gap: 0; min-width: 0; }
   .lister-sidebar:is(:hover, :focus-within) :is(nav a, nav button, .lister-help) { gap: 14px; }
   .lister-sidebar .sidebar-label { display: inline-block; flex-shrink: 0; max-width: 0; overflow: hidden; opacity: 0; transition: opacity .15s ease, max-width .2s ease; }

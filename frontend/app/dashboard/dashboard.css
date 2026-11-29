@@ -1,4 +1,4 @@
-.seeker-dashboard { --dashboard-blue: #000080; min-height: 100dvh; background: linear-gradient(to right, #000080 260px, #f7f8fa 260px); color: #191b1d; font-family: 'Manrope Variable', sans-serif; font-size: 14px; }
+.seeker-dashboard { --dashboard-blue: #000080; min-height: 100dvh; background: #f7f8fa; color: #191b1d; font-family: 'Manrope Variable', sans-serif; font-size: 14px; }
 .seeker-dashboard button, .seeker-dashboard input, .seeker-dashboard select { font: inherit; }
 .seeker-dashboard button { cursor: pointer; }
 .seeker-dashboard button:disabled { cursor: wait; opacity: .55; }
@@ -11,7 +11,20 @@
 .dashboard-sidebar nav .active, .dashboard-sidebar nav :is(button, a):hover { background: #282898; color: #f3f3ff; }
 .dashboard-logout { flex-shrink: 0; margin-top: auto; border-top: 1px solid #252594; border-radius: 0; padding-top: 18px; }
 .dashboard-body { margin-left: 260px; }
-.dashboard-header { position: sticky; top: 0; z-index: 20; min-height: 78px; padding: 15px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: white; border-bottom: 1px solid #ededee; }
+.dashboard-header { position: sticky; top: 0; z-index: 20; min-height: 78px; padding: 15px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.dashboard-header::before, .lister-topbar::before {
+  content: '';
+  position: absolute;
+  inset: var(--rail-gap, 6px) 8px 6px;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid rgb(211 217 229 / 65%);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 72%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 3px 14px rgb(22 32 63 / 8%);
+}
 .dashboard-header-title { color: var(--dashboard-blue); font-size: 16px; }
 .dashboard-account { display: flex; align-items: center; gap: 24px; min-width: 0; }
 .dashboard-location { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border: 1px solid #eee; border-radius: 24px; font-size: 12px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -107,7 +120,6 @@
 .dashboard-menu-button, .dashboard-menu-close, .dashboard-scrim { display: none; }
 @media (min-width: 1700px) { .dashboard-main { padding-left: 44px; padding-right: 44px; } }
 @media (max-width: 1190px) {
-  .seeker-dashboard { background: linear-gradient(to right, #000080 210px, #f7f8fa 210px); }
   .dashboard-sidebar { width: 210px; padding: 20px 16px; }
   .dashboard-body { margin-left: 210px; }
   .dashboard-main { padding: 22px 24px 60px; }
@@ -240,12 +252,25 @@
 
 /* Desktop navigation and page content resize together on hover or focus.
    Touch devices retain the full navigation and existing mobile drawer. */
+@media (min-width: 761px) {
+  .seeker-dashboard { --rail-gap: 12px; padding-left: calc(2 * var(--rail-gap)); }
+  .dashboard-sidebar { inset: var(--rail-gap) auto var(--rail-gap) var(--rail-gap); }
+  .seeker-dashboard :is(.dashboard-sidebar, .workspace-skeleton-sidebar) {
+    border-radius: 18px;
+    box-shadow: 0 4px 16px #11114224;
+  }
+  .seeker-dashboard .workspace-skeleton-sidebar {
+    position: sticky;
+    top: var(--rail-gap);
+    height: calc(100dvh - 2 * var(--rail-gap));
+    margin: var(--rail-gap) var(--rail-gap) var(--rail-gap) calc(-1 * var(--rail-gap));
+  }
+}
 @media (min-width: 761px) and (hover: hover) and (pointer: fine) {
-  .seeker-dashboard { background: linear-gradient(to right, #000080 80px, #f7f8fa 80px); }
   .dashboard-body { margin-left: 80px; transition: margin-left .2s ease; }
-  .dashboard-sidebar:is(:hover, :focus-within) ~ .dashboard-body { margin-left: 260px; }
+  .dashboard-sidebar:is(:hover, :focus-within) ~ .dashboard-body { margin-left: 184px; }
   .dashboard-sidebar { width: 80px; padding-inline: 12px; overflow-x: hidden; transition: width .2s ease, box-shadow .2s ease; }
-  .dashboard-sidebar:is(:hover, :focus-within) { width: 260px; box-shadow: 8px 0 24px #00000018; }
+  .dashboard-sidebar:is(:hover, :focus-within) { width: 184px; box-shadow: 8px 0 24px #00000018; }
   .dashboard-sidebar :is(nav a, nav button, .dashboard-logout) { white-space: nowrap; gap: 0; min-width: 0; }
   .dashboard-sidebar:is(:hover, :focus-within) :is(nav a, nav button, .dashboard-logout) { gap: 14px; }
   .dashboard-sidebar .sidebar-label { display: inline-block; flex-shrink: 0; max-width: 0; overflow: hidden; opacity: 0; transition: opacity .15s ease, max-width .2s ease; }
