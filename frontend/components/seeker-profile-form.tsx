@@ -3,7 +3,7 @@
 import './dashboard-skeleton.css';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
-import { adultBirthDateLimit } from './age-validation';
+import { adultBirthDateLimit, birthDateError } from './age-validation';
 import { useRouter } from 'next/navigation';
 import { Camera } from 'lucide-react';
 import { LogoSlot } from './auth-shell';
@@ -149,7 +149,7 @@ export function SeekerProfileForm({ editing = false, listerLayout = false }: { e
         <section className="profile-section" aria-labelledby="personal-title"><h2 id="personal-title">Personal Details</h2>
           <div className="profile-grid">
             <label className="profile-field profile-wide"> <span>Display Name <b>*</b></span><input name="display_name" autoComplete="nickname" placeholder="Your display name" required maxLength={100} defaultValue={profile?.display_name || ''} /></label>
-            <label className="profile-field"><span>Date of Birth <b>*</b></span><input type="date" name="date_of_birth" autoComplete="bday" required max={maxDate} defaultValue={profile?.date_of_birth?.slice(0, 10) || ''} /></label>
+            <label className="profile-field"><span>Date of Birth <b>*</b></span><input type="date" name="date_of_birth" autoComplete="bday" required max={maxDate} defaultValue={profile?.date_of_birth?.slice(0, 10) || ''} onChange={event => event.target.setCustomValidity(birthDateError(event.target.value) || '')} /><small>You must be at least 18 to complete your profile.</small></label>
             <label className="profile-field"><span>Gender <b>*</b></span><select name="gender" required defaultValue={profile?.gender || ''}><option value="" disabled>Select gender</option><option value="male">Male</option><option value="female">Female</option></select></label>
             <label className="profile-field"><span>Occupation <b>*</b></span><input name="occupation" required maxLength={100} placeholder="e.g. Student, Software Engineer" defaultValue={preferences?.occupation || ''} /></label>
             <label className="profile-field"><span>Phone Number <b>*</b></span><span className="profile-phone"><span aria-hidden="true">+234</span><input name="phone_number" type="tel" autoComplete="tel-national" aria-label="Phone Number" required placeholder="8012345678" maxLength={20} defaultValue={profile?.phone_number?.replace(/^\+234/, '') || ''} /></span></label>

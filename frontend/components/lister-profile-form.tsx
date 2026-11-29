@@ -3,10 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { BriefcaseBusiness, Camera, CloudUpload, House, Info, Layers } from 'lucide-react';
+import { adultBirthDateLimit, birthDateError } from './age-validation';
 import { LogoSlot } from './auth-shell';
 
 export type ListerDetails = { lister_type: 'property_owner' | 'real_estate_agent' | 'property_manager'; property_name: string; cac_number?: string | null };
-export type ListerProfile = { display_name?: string; phone_number?: string; bio?: string; avatar_url?: string; property_logo_url?: string; lister_profile?: ListerDetails | null };
+export type ListerProfile = { date_of_birth?: string | null; display_name?: string; phone_number?: string; bio?: string; avatar_url?: string; property_logo_url?: string; lister_profile?: ListerDetails | null };
 const roles = [
   { value: 'property_owner', title: 'Property Owner', description: 'I own the property I’m listing.', Icon: House },
   { value: 'real_estate_agent', title: 'Real Estate Agent', description: 'I list properties on behalf of property owners.', Icon: BriefcaseBusiness },
@@ -80,7 +81,7 @@ export function ListerProfileForm({ initialProfile, editing = false }: { initial
         }
       }
       const updated = await saveRequest('complete-profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        display_name: value('display_name'), phone_number: normalizedPhone, bio: bio.trim(),
+        display_name: value('display_name'), date_of_birth: value('date_of_birth'), phone_number: normalizedPhone, bio: bio.trim(),
         lister_profile: { lister_type: role, property_name: value('property_name'), cac_number: value('cac_number') || null },
       }) });
       setProfile(updated); setFiles({ photo: null, logo: null }); setPreviews({ photo: '', logo: '' }); setUploadFailed(false); setSaved(true);
@@ -120,6 +121,7 @@ export function ListerProfileForm({ initialProfile, editing = false }: { initial
         <section className="lister-details" aria-labelledby="lister-details-title"><h2 id="lister-details-title">Your details</h2><div className="profile-grid">
           <label className="profile-field"><span>Full Name <b>*</b></span><input name="display_name" autoComplete="name" required maxLength={100} placeholder="Your full name" defaultValue={profile.display_name || ''} /></label>
           <label className="profile-field"><span>Phone Number <b>*</b></span><span className="profile-phone"><span aria-hidden="true">+234</span><input type="tel" name="phone_number" aria-label="Phone Number" autoComplete="tel-national" required maxLength={20} placeholder="803 000 0000" defaultValue={profile.phone_number?.replace(/^\+234/, '') || ''} /></span></label>
+          <label className="profile-field"><span>Date of Birth <b>*</b></span><input type="date" name="date_of_birth" autoComplete="bday" required max={adultBirthDateLimit()} defaultValue={profile.date_of_birth?.slice(0, 10) || ''} onChange={event => event.target.setCustomValidity(birthDateError(event.target.value) || '')} /><small>You must be at least 18 to complete your profile.</small></label>
           <label className="profile-field"><span>Property Name <b>*</b></span><input name="property_name" autoComplete="organization" required maxLength={150} placeholder="e.g. Apex Crest Real Estate Ltd." defaultValue={profile.lister_profile?.property_name || ''} /></label>
           <label className="profile-field"><span>CAC/RCN Number (optional)</span><input name="cac_number" maxLength={50} placeholder="e.g. RC-1849202" defaultValue={profile.lister_profile?.cac_number || ''} /></label>
         </div></section>

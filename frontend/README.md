@@ -106,7 +106,7 @@ a fresh reset email. Success clears stale session cookies and links to login;
 the backend revokes sessions. Reset pages use no-referrer and noindex metadata.
 Seeker login opens `/dashboard` for completed profiles and `/create-profile` otherwise.
 Google sign-in uses the same dashboard and profile routing for seekers and listers.
-For signup, select the role and enter a date of birth first. Register the frontend
+For signup, select the role first. Register the frontend
 callback URL with Google and configure the credentials in the backend environment
 as described in the backend README.
 The backend rate limiter currently sees this Next.js server's IP for these
@@ -432,15 +432,11 @@ Checks: `tests/lister-dashboard.spec.ts`, `tests/member-route.test.cjs`, and bac
 `tests/test_lister_dashboard.py`. Use `PLAYWRIGHT_BASE_URL=http://localhost:3000`
 with the development server so Next permits the browser's development origin.
 
-### Adult registration
+### Profile age requirement
 
-Both signup roles require a date of birth and show the 18+ requirement. The date
-picker and submission validation use the same UTC birthday boundary as the API,
-including leap years. The birthday is sent to `/api/auth/register`, stored on the
-account, and prefilled during seeker profile creation. Profile date selection
-also enforces 18+. Existing login flows do not ask for the birthday again.
-Checks: `tests/registration-age.spec.ts`, `tests/age-validation.test.cjs`, and
-backend `tests/test_registration_age.py`.
+Email and Google signup collect the account role. Seekers and listers enter their date of birth
+during profile setup. Completing a profile requires a birthday at least 18 years ago,
+including the user's 18th birthday. Existing birthdays are prefilled when editing.
 
 ### Security dependency updates (October 2026)
 

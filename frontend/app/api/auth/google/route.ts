@@ -9,7 +9,6 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const base = process.env.BACKEND_API_URL || 'http://127.0.0.1:8000/api/v1';
     const url = new URL(base.replace(/\/$/, '') + '/auth/google');
-    if (body.date_of_birth) url.searchParams.set('date_of_birth', body.date_of_birth);
     if (body.role) url.searchParams.set('role', body.role);
     const upstream = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
     const data = await upstream.json();

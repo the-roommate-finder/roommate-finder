@@ -11,5 +11,5 @@ export function birthDateError(value: string, today = new Date()): string | null
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Enter your date of birth.';
   const parsed = new Date(`${value}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value || value.startsWith('0000')) return 'Enter a valid date of birth.';
-  return value > adultBirthDateLimit(today) ? 'You must be at least 18 years old to register.' : null;
+  return value > adultBirthDateLimit(today) ? 'You must be at least 18 years old to complete your profile.' : null;
 }

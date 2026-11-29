@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
       method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: 'rmf_google_state=' + encodeURIComponent(state) },
       body: JSON.stringify({ code, state }), cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(30000),
     });
-    if (upstream.status === 422) return redirect('/login?google=signup');
+    if (upstream.status === 422) return redirect('/role-selection');
     if (!upstream.ok) return redirect('/login?google=failed');
     const data = await upstream.json();
     if (!data.access_token || !data.refresh_token || !data.user) return redirect('/login?google=failed');
