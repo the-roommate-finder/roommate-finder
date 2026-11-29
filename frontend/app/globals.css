@@ -58,11 +58,13 @@ button:disabled { cursor:wait; opacity:.65; }
 .switch-auth a { color:#00006d; }
 .auth-divider { display:flex; align-items:center; gap:11px; width:438px; max-width:calc(100% - 48px); margin:89px auto 0; font-family:'Inter Variable',sans-serif; font-size:16px; line-height:20px; }
 .auth-divider span { flex:1; height:1px; background:#9ca3af; }
-.google-button { width:309px; max-width:calc(100% - 48px); height:51px; display:flex; align-items:center; justify-content:center; gap:15px; padding:0 18px; margin:49px auto 0; border:1px solid #b3b3b3; border-radius:20px; background:#fff; font-family:'Inter Variable',sans-serif; font-size:16px; line-height:24px; }
-.google-logo-slot { width:15px; height:15px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.social-buttons { display:flex; gap:14px; justify-content:center; margin:18px auto 0; }
+.social-button { display:grid; place-items:center; width:48px; height:48px; padding:0; border:1px solid #b3b3b3; border-radius:50%; background:#fff; cursor:pointer; }
+.social-button:hover { border-color:#151579; }
+.social-button:focus-visible { outline:2px solid #151579; outline-offset:3px; }
+.social-button:disabled { opacity:.6; cursor:wait; }
 .signup-card .auth-subtitle { max-width:428px; color:#070707; }
 .signup-card .auth-divider { margin-top:40px; }
-.signup-card .google-button { margin-top:59px; border-color:#1118275c; }
 .signup-terms { font-family:'Inter Variable',sans-serif; font-size:14px; line-height:21px; color:#11182796; text-align:center; width:474px; max-width:calc(100% - 40px); margin:69px auto 0; }
 .form-feedback { padding:12px 16px; margin:20px auto 0; width:438px; max-width:calc(100% - 48px); font-size:14px; line-height:22px; border-radius:8px; overflow-wrap:anywhere; }
 .form-feedback.error { color:#b42318; background:#fff0ee; }
@@ -106,7 +108,6 @@ button:disabled { cursor:wait; opacity:.65; }
 .signup-card .password-wrap button { right:0; width:44px; height:44px; display:grid; place-items:center; }
 :is(.signup-card,.login-card) .submit-button { margin-top:20px; }
 :is(.signup-card,.login-card) .auth-divider { margin-top:18px; }
-:is(.signup-card,.login-card) .google-button { margin-top:18px; }
 .signup-card .signup-terms { margin-top:18px; }
 .reset-page { min-height:100dvh; align-items:center; padding:24px 16px; }
 .reset-card { padding:28px 0; }

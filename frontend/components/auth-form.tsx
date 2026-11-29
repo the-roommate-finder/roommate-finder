@@ -21,14 +21,14 @@ export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: '
     if (!response.ok) throw new Error(data.message || 'Unable to complete your request. Please try again.');
     return data;
   }
-  async function startGoogle() {
+  async function startSocial(provider: 'google' | 'apple') {
     setError(''); setNotice('');
     setBusy(true);
     try {
-      const result = await request('google', signup ? { role } : {});
+      const result = await request(provider, signup ? { role } : {});
       window.location.assign(result.auth_url);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Unable to start Google sign-in.');
+      setError(reason instanceof Error ? reason.message : 'Unable to start sign-in.');
       setBusy(false);
     }
   }
@@ -67,10 +67,16 @@ export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: '
     </form>
     {(error || notice) && <p className={`form-feedback ${error ? 'error' : 'success'}`} role={error ? 'alert' : 'status'}>{error || notice}</p>}
     <div className="auth-divider"><span />Or<span /></div>
-    <button type="button" className="google-button" disabled={busy} onClick={startGoogle}><span className="google-logo-slot" aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icons/google.svg" alt="" width={12.6675} height={13.1196} />
-    </span>Continue with Google</button>
+    <div className="social-buttons">
+      {(['Google', 'Apple'] as const).map(provider => (
+        <button key={provider} type="button" className="social-button" disabled={busy}
+          aria-label={`Continue with ${provider}`} title={`Continue with ${provider}`}
+          onClick={() => startSocial(provider === 'Apple' ? 'apple' : 'google')}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/icons/${provider.toLowerCase()}.svg`} alt="" width={22} height={22} />
+        </button>
+      ))}
+    </div>
     {signup && <p className="signup-terms">By signing up, you agree to Roommate Finder&apos;s Terms of service and privacy policy</p>}
   </AuthShell>;
 }
