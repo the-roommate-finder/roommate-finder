@@ -7,13 +7,14 @@ import { AuthShell } from './auth-shell';
 import { PasswordStrength } from './password-strength';
 import { adultBirthDateLimit, birthDateError } from './age-validation';
 
-export function AuthForm({ mode, role = 'seeker' }: { mode: 'signup' | 'login'; role?: 'seeker' | 'lister' }) {
+export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: 'signup' | 'login'; role?: 'seeker' | 'lister'; initialError?: string }) {
   const signup = mode === 'signup';
   const router = useRouter();
   const [visible, setVisible] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(initialError);
+  const [birthDate, setBirthDate] = useState('');
   const [notice, setNotice] = useState('');
   const [password, setPassword] = useState('');
   const [maxBirthDate] = useState(() => adultBirthDateLimit());
@@ -22,6 +23,21 @@ export function AuthForm({ mode, role = 'seeker' }: { mode: 'signup' | 'login'; 
     const data = await response.json();
     if (!response.ok) throw new Error(data.message || 'Unable to complete your request. Please try again.');
     return data;
+  }
+  async function startGoogle() {
+    setError(''); setNotice('');
+    if (signup) {
+      const ageError = birthDateError(birthDate);
+      if (ageError) { setError(ageError); return; }
+    }
+    setBusy(true);
+    try {
+      const result = await request('google', signup ? { date_of_birth: birthDate, role } : {});
+      window.location.assign(result.auth_url);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Unable to start Google sign-in.');
+      setBusy(false);
+    }
   }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(''); setNotice('');
@@ -49,7 +65,7 @@ export function AuthForm({ mode, role = 'seeker' }: { mode: 'signup' | 'login'; 
     <form className="credentials-form" onSubmit={submit}>
       {signup && <label className="field">Full Name<input name="name" autoComplete="name" placeholder="Dan Jimoh" required maxLength={100} /></label>}
       <label className="field">Email<input name="email" type="email" autoComplete="email" placeholder="olivia@untitledui.com" required /></label>
-      {signup && <label className="field">Date of Birth<input name="date_of_birth" aria-label="Date of Birth" type="date" autoComplete="bday" required max={maxBirthDate} aria-describedby="signup-age-note" onChange={event => event.target.setCustomValidity(birthDateError(event.target.value) || '')} /><small id="signup-age-note">You must be 18 or older to create an account.</small></label>}
+      {signup && <label className="field">Date of Birth<input name="date_of_birth" aria-label="Date of Birth" type="date" autoComplete="bday" required max={maxBirthDate} aria-describedby="signup-age-note" onChange={event => { setBirthDate(event.target.value); event.target.setCustomValidity(birthDateError(event.target.value) || ''); }} /><small id="signup-age-note">You must be 18 or older to create an account.</small></label>}
       <label className={`field ${signup ? '' : 'login-password'}`}>Password<span className="password-wrap"><input name="password" type={visible ? 'text' : 'password'} autoComplete={signup ? 'new-password' : 'current-password'} placeholder={signup ? 'minimum of 6 characters' : '********'} required minLength={signup ? 6 : 1} maxLength={signup ? 50 : undefined} onChange={signup ? event => setPassword(event.target.value) : undefined} aria-describedby={signup ? 'password-strength' : undefined} />
         <button type="button" aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={20} /> : <Eye size={20} />}</button>
       </span></label>
@@ -63,7 +79,7 @@ export function AuthForm({ mode, role = 'seeker' }: { mode: 'signup' | 'login'; 
     </form>
     {(error || notice) && <p className={`form-feedback ${error ? 'error' : 'success'}`} role={error ? 'alert' : 'status'}>{error || notice}</p>}
     <div className="auth-divider"><span />Or<span /></div>
-    <button type="button" className="google-button" onClick={() => { setError(''); setNotice('Google sign-in is not available yet. Please use your email.'); }}><span className="google-logo-slot" aria-hidden="true">
+    <button type="button" className="google-button" disabled={busy} onClick={startGoogle}><span className="google-logo-slot" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icons/google.svg" alt="" width={12.6675} height={13.1196} />
     </span>Continue with Google</button>

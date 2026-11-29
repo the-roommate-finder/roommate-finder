@@ -105,8 +105,10 @@ reads its token, validates the new password and confirmation, then sends
 a fresh reset email. Success clears stale session cookies and links to login;
 the backend revokes sessions. Reset pages use no-referrer and noindex metadata.
 Seeker login opens `/dashboard` for completed profiles and `/create-profile` otherwise.
-Lister login opens profile setup (or editing for completed accounts); its dashboard and automatic session refresh remain pending. Google login is explicitly unavailable in this
-UI; its browser-to-backend-to-frontend callback integration is not yet implemented.
+Google sign-in uses the same dashboard and profile routing for seekers and listers.
+For signup, select the role and enter a date of birth first. Register the frontend
+callback URL with Google and configure the credentials in the backend environment
+as described in the backend README.
 The backend rate limiter currently sees this Next.js server's IP for these
 requests; deployment needs a trusted proxy/client-IP policy before production use.
 
