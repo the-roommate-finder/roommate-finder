@@ -1,5 +1,8 @@
-import { DashboardSkeleton } from '../../components/dashboard-skeleton';
+import { cookies } from 'next/headers';
+import { hasListerLayout } from '@/components/profile-layout';
+import { DashboardRouteSkeleton } from '@/components/dashboard-route-skeleton';
 
-export default function Loading() {
-  return <DashboardSkeleton />;
+export default async function Loading() {
+  const token = (await cookies()).get('rmf_access')?.value;
+  return <DashboardRouteSkeleton lister={hasListerLayout(token)} />;
 }

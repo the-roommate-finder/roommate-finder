@@ -19,16 +19,16 @@ export function ConversationSkeleton({ label = 'Loading conversations…' }: { l
   </div>;
 }
 
-export function DashboardSkeleton() {
-  return <main className="workspace-skeleton" role="status" aria-label="Loading your workspace…" aria-busy="true">
+export function DashboardSkeleton({ children, stats = true, lister = false, contentClass }: { children?: React.ReactNode; stats?: boolean; lister?: boolean; contentClass: string }) {
+  return <main className={`workspace-skeleton ${lister ? 'skeleton-lister lister-workspace' : 'skeleton-seeker seeker-dashboard'}`} role="status" aria-label="Loading your workspace…" aria-busy="true">
     <span className="dashboard-skeleton-sr">Loading your workspace…</span>
     <div className="workspace-skeleton-sidebar" aria-hidden="true"><Skeleton variant="heading" />{Array.from({ length: 5 }, (_, index) => <Skeleton key={index} />)}</div>
-    <div className="workspace-skeleton-main" aria-hidden="true">
-      <div className="workspace-skeleton-header"><Skeleton /><Skeleton variant="avatar" /></div>
-      <div className="workspace-skeleton-content"><Skeleton variant="heading" /><Skeleton />
-        <div className="workspace-skeleton-stats">{Array.from({ length: 4 }, (_, index) => <div key={index}><Skeleton /><Skeleton variant="number" /><Skeleton variant="short" /></div>)}</div>
+    <div className="workspace-skeleton-main" inert>
+      <div className={lister ? "lister-topbar" : "dashboard-header"}><Skeleton /><Skeleton variant="avatar" /></div>
+      <div className={contentClass}>{children ?? <><Skeleton variant="heading" /><Skeleton />
+        {stats && <div className="workspace-skeleton-stats">{Array.from({ length: 4 }, (_, index) => <div key={index}><Skeleton /><Skeleton variant="number" /><Skeleton variant="short" /></div>)}</div>}
         <div className="workspace-skeleton-panel"><Skeleton variant="heading" />{Array.from({ length: 6 }, (_, index) => <div className="workspace-skeleton-row" key={index}><Skeleton variant="photo" /><div className="dashboard-skeleton-copy"><Skeleton /><Skeleton variant="short" /></div><Skeleton variant="short" /></div>)}</div>
-      </div>
+      </>}</div>
     </div>
   </main>;
 }

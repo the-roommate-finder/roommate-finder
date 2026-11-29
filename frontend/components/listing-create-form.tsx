@@ -1,5 +1,6 @@
 'use client';
 
+import './dashboard-skeleton.css';
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { House } from 'lucide-react';
@@ -10,7 +11,7 @@ import { LogoSlot } from './auth-shell';
 
 export type Draft = { amenities: ListingAmenity[]; facility_notes: string; rent_amount: number | null; payment_period: 'monthly' | 'quarterly' | 'yearly' | null; service_charge: number | null; agreement_fee: number | null; legal_fee: number | null; caution_deposit: number | null; availability_status: 'available_now' | 'from_date' | null; move_in_date: string | null; state: string; city: string; area: string; landmark: string; address: string; postcode: string; latitude: number | null; longitude: number | null; property_type: string | null; bathrooms: number | null; title: string; description: string; furnishing: string | null };
 const blank: Draft = { amenities: [], facility_notes: '', rent_amount: null, payment_period: null, service_charge: null, agreement_fee: null, legal_fee: null, caution_deposit: null, availability_status: null, move_in_date: null, state: '', city: '', area: '', landmark: '', address: '', postcode: '', latitude: null, longitude: null, property_type: null, bathrooms: null, title: '', description: '', furnishing: null };
-export function ListingCreateForm({ step = 'details' }: { step?: 'details' | 'location' | 'pricing' | 'amenities' }) {
+export function ListingCreateForm({ step = 'details', pendingNavigation = false }: { pendingNavigation?: boolean; step?: 'details' | 'location' | 'pricing' | 'amenities' }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft>(blank);
   const [ready, setReady] = useState(false);
@@ -20,6 +21,7 @@ export function ListingCreateForm({ step = 'details' }: { step?: 'details' | 'lo
   const [retry, setRetry] = useState(0);
   const lock = useRef(false);
   useEffect(() => {
+    if (pendingNavigation) return;
     const controller = new AbortController();
     async function load() {
       try {
@@ -35,7 +37,7 @@ export function ListingCreateForm({ step = 'details' }: { step?: 'details' | 'lo
       } catch (reason) { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Unable to load your draft.'); }
     }
     void load(); return () => controller.abort();
-  }, [router, retry]);
+  }, [router, retry, pendingNavigation]);
   function change<K extends keyof Draft>(key: K, value: Draft[K]) { setDraft(previous => ({ ...previous, [key]: value })); setNotice(''); }
   async function save(continueFlow: boolean, goBack = false) {
     if (lock.current || !ready) return;
@@ -55,9 +57,9 @@ export function ListingCreateForm({ step = 'details' }: { step?: 'details' | 'lo
   }
   return <main className={`listing-create-page${step !== 'details' ? ' listing-location-page' : ''}`}><article className="listing-create-card"><header><LogoSlot /><h1>Your Listing/Create Listing</h1>{step === 'details' && <p>Tell seekers what you are listing so they can find accommodation that fits their needs</p>}</header>
     <div className="listing-create-intro"><h2>{step === 'amenities' ? 'Amenities' : step === 'pricing' ? 'Price & availability' : step === 'location' ? 'Location' : 'Property details'}</h2><p>{step === 'amenities' ? 'What’s included in your home?' : step === 'pricing' ? 'Be clear about what a renter will pay.' : step === 'location' ? 'Help renters get to know the neighbourhood.' : 'Tell us about the space you’re sharing.'}</p>{step === 'amenities' && <p className="listing-field-hint">Choose all that apply</p>}</div>
-    {!ready && !error && <p role="status">Loading your draft…</p>}
-    <form onSubmit={event => { event.preventDefault(); void save(true); }}><fieldset disabled={!ready || busy}>
-      {step === 'amenities' ? <ListingAmenitiesFields draft={draft} onChange={change} /> : step === 'pricing' ? <ListingPricingFields draft={draft} onChange={change} /> : step === 'location' ? <ListingLocationFields draft={draft} onChange={change} onPin={(latitude, longitude) => { if (!ready || lock.current) return; setDraft(previous => ({ ...previous, latitude, longitude })); setNotice(''); }} /> : <>
+    {!ready && !error && <p className="dashboard-skeleton-sr" role="status">Loading your draft…</p>}
+    <form className={!ready && !error ? 'loading-fields' : undefined} inert={!ready && !error} onSubmit={event => { event.preventDefault(); void save(true); }}><fieldset disabled={!ready || busy}>
+      {step === 'amenities' ? <ListingAmenitiesFields draft={draft} onChange={change} /> : step === 'pricing' ? <ListingPricingFields draft={draft} onChange={change} /> : step === 'location' ? <ListingLocationFields loading={!ready} draft={draft} onChange={change} onPin={(latitude, longitude) => { if (!ready || lock.current) return; setDraft(previous => ({ ...previous, latitude, longitude })); setNotice(''); }} /> : <>
       <section><h3>About the property</h3><label>Property type <em>*</em><select required value={draft.property_type || ''} onChange={event => change('property_type', event.target.value)}><option value="" disabled>Select property type</option>{['apartment', 'house', 'studio', 'room', 'shared'].map(value => <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>)}</select></label>
       <label>Bathrooms in the apartment <em>*</em><select required value={draft.bathrooms ?? ''} onChange={event => change('bathrooms', Number(event.target.value))}><option value="" disabled>Select number of bathrooms</option>{Array.from({ length: 20 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}</select></label></section>
       <section><h3>Tell your home’s story</h3><label>Listing title <em>*</em><input required minLength={10} maxLength={80} value={draft.title} onChange={event => change('title', event.target.value)} aria-describedby="listing-title-hint" /></label><p className="listing-field-hint" id="listing-title-hint">{draft.title.length} / 80 characters · clear and specific</p>

@@ -1,5 +1,6 @@
 'use client';
 
+import { CardGridSkeleton } from './page-skeletons';
 import { useEffect, useRef, useState } from 'react';
 import { RoomCard } from './room-card';
 
@@ -80,7 +81,7 @@ export function ListingFeed({ filters }: { filters: ListingFilters | null }) {
   const data = current?.data;
   return <div className="live-listings">
     <div className="listing-section-heading" data-node-id="1226:12183"><div><h2>Latest rooms</h2><p>Freshly listed rooms across Nigeria</p></div></div>
-    {!current && <p className="listing-feedback" role="status">Loading listings…</p>}
+    {!current && <CardGridSkeleton kind="room" grid="landing-card-grid" />}
     {current?.error && <div className="listing-feedback" role="alert"><p>{current.error}</p><button onClick={() => setRetry(value => value + 1)}>Try again</button></div>}
     {data && (data.items.length ? <div className="landing-card-grid">{data.items.map(listing => {
       const amenities = Array.from(new Set(listing.amenities || []));

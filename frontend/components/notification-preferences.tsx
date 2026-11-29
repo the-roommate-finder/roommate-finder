@@ -1,5 +1,6 @@
 'use client';
 
+import { SettingsSkeleton } from './page-skeletons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -61,7 +62,7 @@ export function NotificationPreferences() {
     <div className="notification-preferences-content">
       {error && <div className="notification-preferences-error" role="alert"><p>{error}</p>{!values && <button type="button" onClick={() => { setError(''); setAttempt(value => value + 1); }}>Try again</button>}</div>}
       {message && <p className="notification-preferences-success" role="status">{message}</p>}
-      {!values && !error && <p role="status">Loading your preferences…</p>}
+      {!values && !error && <SettingsSkeleton label="Loading your preferences…" groups={groups.map(group => group.items.length)} />}
       {values && groups.map(group => <fieldset key={group.title} disabled={busy}><legend>{group.title}</legend>
         {group.items.map(([key, label]) => <div className="notification-preferences-row" key={key}><span id={`notification-${key}`}>{label}</span><button type="button" role="switch" aria-labelledby={`notification-${key}`} aria-checked={values[key]} onClick={() => { setValues(current => current ? { ...current, [key]: !current[key] } : current); setMessage(''); }}><span className="notification-switch-track"><span /></span></button></div>)}
       </fieldset>)}

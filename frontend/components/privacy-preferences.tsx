@@ -1,5 +1,6 @@
 'use client';
 
+import { SettingsSkeleton } from './page-skeletons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -54,7 +55,7 @@ export function PrivacyPreferences() {
     <div className="notification-preferences-content">
       {error && <div className="notification-preferences-error" role="alert"><p>{error}</p>{!values && <button type="button" onClick={() => { setError(''); setAttempt(value => value + 1); }}>Try again</button>}</div>}
       {message && <p className="notification-preferences-success" role="status">{message}</p>}
-      {!values && !error && <p role="status">Loading your privacy preferences…</p>}
+      {!values && !error && <SettingsSkeleton label="Loading your privacy preferences…" groups={[audiences.length, ...groups.map(group => group.items.length)]} />}
       {values && <><fieldset disabled={busy} className="privacy-audience"><legend>Who can see my profile?</legend>{audiences.map(([key, label]) => <label key={key}><input type="radio" name="profile_audience" value={key} checked={values.profile_audience === key} onChange={() => { setValues(current => current ? { ...current, profile_audience: key } : current); setMessage(''); }} /><span>{label}</span></label>)}</fieldset>
         {groups.map(group => <fieldset key={group.title} disabled={busy}><legend>{group.title}</legend>{group.items.map(([key, label]) => <div className="notification-preferences-row" key={key}><span id={`privacy-${key}`}>{label}</span><button type="button" role="switch" aria-labelledby={`privacy-${key}`} aria-checked={values[key]} onClick={() => { setValues(current => current ? { ...current, [key]: !current[key] } : current); setMessage(''); }}><span className="notification-switch-track"><span /></span></button></div>)}</fieldset>)}
       </>}

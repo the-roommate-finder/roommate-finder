@@ -1,5 +1,7 @@
 'use client';
 
+import { ConversationSkeleton } from './dashboard-skeleton';
+import { MessageBubblesSkeleton, ThreadSkeleton } from './page-skeletons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -38,6 +40,7 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
+  const [openingThread, setOpeningThread] = useState(!!(initialParticipant || initialConversation));
   const [opened, setOpened] = useState<Conversation | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -82,7 +85,8 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
     const opening = initialConversation ? request<Conversation>(`chat/conversations/${initialConversation}`) : request<Conversation>('chat/conversations', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ participant_id: initialParticipant }) });
     opening
       .then(item => { if (!cancelled) { setOpened(item); setActive(item.id); setRetry(value => value + 1); } })
-      .catch(reason => { if (!cancelled) setError(reason.message); });
+      .catch(reason => { if (!cancelled) setError(reason.message); })
+      .finally(() => { if (!cancelled) setOpeningThread(false); });
     return () => { cancelled = true; };
   }, [initialParticipant, initialConversation, request]);
   const selected = feed?.items.find(item => item.id === active) || (opened?.id === active ? opened : null);
@@ -95,14 +99,14 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
   const unread = feed?.items.filter(item => !item.participants.find(p => p.user.id === userId)?.is_archived).reduce((sum, item) => sum + (item.participants.find(p => p.user.id === userId)?.unread_count || 0), 0);
   return <div className={variant === 'lister' ? 'lister-messages-page' : 'seeker-messages-page'}>
     {variant === 'lister' && <header className="lister-messages-heading"><h1>Messages &amp; Enquiries</h1><p>Connect with seekers and keep every enquiry in one place.</p></header>}
-    <div className={`dashboard-messages ${selected ? 'chat-is-open' : ''}`}>
+    <div className={`dashboard-messages ${selected || openingThread ? 'chat-is-open' : ''}`}>
     <section className="chat-inbox" aria-label="Conversations">
       {variant === 'lister' ? <div className="lister-conversations-heading"><h2>Conversations</h2><span title="Unread messages on this page">{unread ?? '—'} unread</span></div> : <><h1>Messages</h1><p className="chat-description">Keep your conversations with roommates and listers in one place.</p></>}
       <label className="chat-search"><input aria-label="Search conversations on this page" placeholder={variant === 'lister' ? 'Search conversations' : 'Search messages…'} value={search} onChange={event => setSearch(event.target.value)} /><Search size={20} /></label>
       <div className="chat-tabs" role="group" aria-label="Conversation category">{(variant === 'lister' ? [['all', 'All'], ['unread', 'Unread'], ['archived', 'Archived']] : [['all', 'All'], ['seeker', 'Roommates'], ['lister', 'Listers']]).map(([value, label]) => <button key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{label}</button>)}</div>
       {variant === 'lister' && <label className="lister-chat-properties" title="Conversations are not linked to properties yet"><House size={18} /><select aria-label="Filter conversations by property" disabled><option>All properties</option></select></label>}
       {error && <p className="chat-error" role="alert">{error} <button onClick={() => setRetry(value => value + 1)}>Try again</button></p>}
-      {(!keysReady || !feed || loadedPage !== page) && !error ? <p className="chat-empty" role="status">Loading conversations…</p> : <div className="chat-conversations">{items?.length ? items.map(item => {
+      {(!keysReady || !feed || loadedPage !== page) && !error ? <ConversationSkeleton label="Loading conversations…" /> : <div className="chat-conversations">{items?.length ? items.map(item => {
         const person = item.participants.find(p => p.user.id !== userId)?.user;
         const unread = item.participants.find(p => p.user.id === userId)?.unread_count || 0;
         return <button className={`chat-conversation ${item.id === active ? 'is-selected' : ''}`} key={item.id} aria-pressed={item.id === active} onClick={() => setActive(item.id)}>
@@ -112,7 +116,7 @@ export function DashboardMessages({ variant = 'seeker', userId, initialParticipa
       }) : <p className="chat-empty">{search || category !== 'all' ? 'No conversations match your search.' : 'No conversations yet. Messages from roommates and listers will appear here.'}</p>}</div>}
       {feed && feed.pages > 1 && <nav className="chat-pagination" aria-label="Conversation pages"><button disabled={page <= 1} onClick={() => { setPage(value => value - 1); setActive(null); }}>Previous</button><span>{page} / {feed.pages}</span><button disabled={page >= feed.pages} onClick={() => { setPage(value => value + 1); setActive(null); }}>Next</button></nav>}
     </section>
-    {selected ? <ChatThread variant={variant} key={`${selected.id}:${initialDraft || ""}`} initialDraft={selected.id === initialConversation ? initialDraft : undefined} conversation={selected} userId={userId} identity={identity} keyError={keyError} request={request} onBack={() => setActive(null)} onUpdate={() => setRetry(value => value + 1)} /> : <section className={variant === 'seeker' ? 'chat-no-selection seeker-chat-prompt' : 'chat-no-selection'}>
+    {selected ? <ChatThread variant={variant} key={`${selected.id}:${initialDraft || ""}`} initialDraft={selected.id === initialConversation ? initialDraft : undefined} conversation={selected} userId={userId} identity={identity} keyError={keyError} request={request} onBack={() => setActive(null)} onUpdate={() => setRetry(value => value + 1)} /> : openingThread ? <ThreadSkeleton /> : <section className={variant === 'seeker' ? 'chat-no-selection seeker-chat-prompt' : 'chat-no-selection'}>
       {variant === 'seeker' ? <>
         <MessageCircle size={48} strokeWidth={0.8} aria-hidden="true" />
         <h2>Select a conversation</h2>
@@ -215,7 +219,7 @@ function ChatThread({ variant, conversation, initialDraft, userId, identity, key
     {variant === 'lister' && <div className="lister-thread-actions"><button disabled={settingsBusy} onClick={() => void setting('is_archived', !mine?.is_archived)}><Archive size={16} />{mine?.is_archived ? 'Unarchive' : 'Archive'}</button><Link href={`/dashboard/messages/${conversation.id}/profile`} title="Report this user from their profile"><Flag size={16} />Report</Link><Link className="lister-chat-block" href={`/dashboard/messages/${conversation.id}/profile`} title="Block this user from their profile"><Ban size={16} />Block</Link></div>}
     <div className="chat-history" ref={scroll} onScroll={() => { const el = scroll.current!; nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} aria-label="Message history">
       {hasOlder && <button className="chat-load-older" disabled={older} onClick={loadOlder}>{older ? 'Loading…' : 'Load earlier messages'}</button>}
-      {!loaded && !loadError && <p className="chat-empty" role="status">Loading messages…</p>}
+      {!loaded && !loadError && <MessageBubblesSkeleton />}
       {loaded && !messages.length && <p className="chat-empty">Start your conversation with {name(person)}.</p>}
       {messages.map((message, index) => <div key={message.id}>
         {(!index || day(messages[index - 1].created_at) !== day(message.created_at)) && <p className="chat-day">{day(message.created_at)}</p>}

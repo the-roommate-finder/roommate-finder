@@ -1,5 +1,6 @@
 'use client';
 
+import { CardGridSkeleton } from './page-skeletons';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { RoommateCard } from './roommate-card';
@@ -48,7 +49,7 @@ export function LandingRoommates({ filters }: { filters: ListingFilters | null }
 
   return <section className="roommates-section" aria-labelledby="roommates-heading">
     <div className="listing-section-heading"><div><h2 id="roommates-heading">Latest roommates</h2><p>People looking for a roommate and a place to call home</p></div><Link href="/dashboard/browse">View all</Link></div>
-    {!result && <p className="listing-feedback" role="status">Loading roommates…</p>}
+    {!result && <CardGridSkeleton kind="roommate" grid="landing-card-grid" />}
     {result?.kind === 'signin' && <div className="roommates-empty"><h3>Find your next roommate</h3><p>Sign in to explore profiles and find people who share your living preferences.</p><Link href="/login" className="primary-button">Sign in to browse</Link></div>}
     {result?.kind === 'restricted' && <div className="roommates-empty"><p>Roommate discovery is available to verified seeker accounts.</p><Link href="/dashboard" className="primary-button">Go to your account</Link></div>}
     {result?.kind === 'error' && <div className="listing-feedback" role="alert"><p>{result.message}</p><button onClick={() => setRetry(value => value + 1)}>Try again</button></div>}

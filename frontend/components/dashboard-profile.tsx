@@ -1,5 +1,6 @@
 'use client';
 
+import { ProfileSkeleton } from './page-skeletons';
 import Link from 'next/link';
 import '../app/dashboard/profile/profile.css';
 import { useRouter } from 'next/navigation';
@@ -60,7 +61,8 @@ export function DashboardProfile({ onLogout, loggingOut, onNotifications, lister
     const value = await request<{ is_profile_visible: boolean }>('users/me/visibility', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ is_profile_visible: !data?.user.is_profile_visible }) });
     setData(current => current ? { ...current, user: { ...current.user, ...value } } : current);
   }); }
-  if (!data) return <div className="dashboard-empty">{loadError ? <><p role="alert">{loadError}</p><button onClick={() => { setLoadError(''); setAttempt(value => value + 1); }}>Try again</button></> : <p role="status">Loading your profile…</p>}</div>;
+  if (!data && !loadError) return <ProfileSkeleton lister={!!listerActivity} />;
+  if (!data) return <div className="dashboard-empty"><p role="alert">{loadError}</p><button onClick={() => { setLoadError(''); setAttempt(value => value + 1); }}>Try again</button></div>;
   const { user, age, completion, missing, activity } = data;
   const business = user.lister_profile;
   const listerType = ({ property_owner: 'Property Owner', real_estate_agent: 'Real Estate Agent', property_manager: 'Property Manager' } as Record<string, string>)[business?.lister_type || ''] || 'Property Lister';

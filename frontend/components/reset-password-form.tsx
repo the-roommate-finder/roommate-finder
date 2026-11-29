@@ -6,7 +6,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { AuthShell } from './auth-shell';
 import { PasswordStrength } from './password-strength';
 
-export function ResetPasswordForm({ token }: { token: string | null }) {
+export function ResetPasswordForm({ token, pendingNavigation = false }: { token: string | null; pendingNavigation?: boolean }) {
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [visible, setVisible] = useState(false);
@@ -50,7 +50,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
 
   return <AuthShell variant="reset" title={done ? 'Password reset successful' : 'Reset Your Password'} subtitle={done ? 'You can now log in with your new password.' : 'Choose a new password to secure your account.'}>
     {done ? <div className="reset-result"><p role="status">Your password has been updated.</p><Link href="/login" className="primary-button">Back to login</Link></div>
-      : invalidLink ? <div className="reset-result"><p className="form-feedback error" role="alert">{error || 'Open the reset link from your email, or request a new one below.'}</p><Link href="/forgot-password" className="primary-button">Request new reset link</Link><p className="switch-auth"><Link href="/login">Back to login</Link></p></div>
+      : invalidLink && !pendingNavigation ? <div className="reset-result"><p className="form-feedback error" role="alert">{error || 'Open the reset link from your email, or request a new one below.'}</p><Link href="/forgot-password" className="primary-button">Request new reset link</Link><p className="switch-auth"><Link href="/login">Back to login</Link></p></div>
       : <form className="credentials-form" onSubmit={submit} noValidate aria-busy={busy}>
         <label className="field" htmlFor="reset-new-password">New Password</label>
         <div className="password-wrap"><input id="reset-new-password" className="reset-password-input" type={visible ? 'text' : 'password'} autoComplete="new-password" value={password} minLength={6} maxLength={50} required disabled={busy} aria-describedby="password-strength" onChange={event => { setPassword(event.target.value); setError(''); }} />

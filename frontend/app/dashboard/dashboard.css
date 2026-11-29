@@ -67,7 +67,6 @@
 .dashboard-error { padding: 14px; border: 1px solid #f2cdcd; border-radius: 10px; background: #fff5f5; color: #a32222; margin-top: 20px; }
 .dashboard-loading { color: #666; }
 .dashboard-loading .dashboard-grid { margin-top: 24px; }
-.dashboard-skeleton { min-height: 550px; border-radius: 22px; background: linear-gradient(#e7eaed 0 46%, white 46% 100%); }
 .dashboard-pagination { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 24px; }
 .dashboard-activity { margin-top: 90px; }
 .dashboard-activity > h2 { margin-bottom: 16px; }

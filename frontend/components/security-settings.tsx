@@ -1,5 +1,6 @@
 'use client';
 
+import { SettingsSkeleton } from './page-skeletons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -84,7 +85,7 @@ export function SecuritySettings() {
     <header className="notification-preferences-heading"><Link href="/dashboard/profile" aria-label="Back to profile"><ArrowLeft size={24} strokeWidth={1.7} /></Link><div><h1 id="security-title">Security</h1></div></header>
     <div className="security-content">
       {error && <div className="notification-preferences-error" role="alert"><p>{error}</p>{!data && <button onClick={() => { setError(''); setAttempt(v => v + 1); }}>Try again</button>}</div>}
-      {!data && !error && <p role="status">Loading security settings…</p>}
+      {!data && !error && <SettingsSkeleton label="Loading security settings…" groups={[1, 1, 2, 1]} />}
       {data && <>
         <section className="security-section"><h2>Password</h2><div className="security-setting-row"><p><span aria-label="Password hidden">••••••••</span>{data.password_changed_at && <span className="security-changed"> (last changed {new Date(data.password_changed_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })})</span>}</p><button className="security-primary" onClick={open}>Change password</button></div></section>
         <section className="security-section"><h2>Two-factor authentication</h2><div className="security-setting-row"><p>Add an extra layer of protection</p><div className="security-2fa"><button className="security-primary" disabled aria-describedby="two-factor-status">Set up 2FA</button><small id="two-factor-status">Not available yet</small></div></div></section>

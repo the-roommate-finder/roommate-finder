@@ -1,5 +1,6 @@
 'use client';
 
+import './dashboard-skeleton.css';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
 import { adultBirthDateLimit } from './age-validation';
@@ -28,7 +29,7 @@ async function memberRequest(path: string, init?: RequestInit) {
   return data as Profile;
 }
 
-export function SeekerProfileForm({ editing = false }: { editing?: boolean }) {
+export function SeekerProfileForm({ editing = false, listerLayout = false }: { editing?: boolean; listerLayout?: boolean }) {
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -123,11 +124,13 @@ export function SeekerProfileForm({ editing = false }: { editing?: boolean }) {
   }
 
   const preferences = profile?.seeker_preferences;
+  if (loading && listerLayout) return <><span role="status" className="dashboard-skeleton-sr">Loading your profile…</span><div className="loading-fields" inert><ListerProfileForm initialProfile={{}} editing={editing} /></div></>;
   if (profile?.role === 'lister') return <ListerProfileForm initialProfile={profile} editing={editing} />;
   return <main className="profile-page"><section className="profile-card" aria-labelledby="profile-title">
     <header className="profile-heading"><LogoSlot /><h1 id="profile-title">{editing ? 'Edit Your Profile' : 'Create Your Profile'}</h1>
       <p>Tell us about yourself so we can find your ideal roommate match</p></header>
-    <form onSubmit={save} noValidate aria-busy={loading || busy}>
+    {loading && <p className="dashboard-skeleton-sr" role="status">Loading your profile…</p>}
+    <form className={loading ? 'loading-fields' : undefined} inert={loading} onSubmit={save} noValidate aria-busy={loading || busy}>
       <div className="profile-photo" id="profile-photo">
         <input ref={fileInput} type="file" accept="image/png,image/jpeg" aria-label="Choose profile photo" className="sr-only" tabIndex={-1} onChange={choosePhoto} disabled={busy} />
         <button type="button" className="profile-photo-button" aria-label="Upload profile photo" disabled={busy} onClick={() => fileInput.current?.click()}>
@@ -139,7 +142,7 @@ export function SeekerProfileForm({ editing = false }: { editing?: boolean }) {
         <p>PNG or JPG, up to 5MB</p>
         {photoError && <p className="profile-error" role="alert">{photoError}</p>}
       </div>
-      {loading && <p className="profile-status" role="status">Loading your profile…</p>}
+
       {!loading && !profile && <div className="profile-load-error" role="alert"><p>{error}</p><button type="button" onClick={() => { setLoading(true); setError(''); setAttempt(value => value + 1); }}>Try again</button> · <Link href="/login">Back to login</Link></div>}
       <fieldset className="profile-fields" disabled={busy || loading || !profile} key={profile ? 'loaded' : 'empty'}>
         <legend className="sr-only">Seeker profile</legend>

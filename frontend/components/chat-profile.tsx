@@ -1,5 +1,6 @@
 'use client';
 
+import { ProfileSkeleton } from './page-skeletons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -71,7 +72,7 @@ export function ChatProfile({ conversationId }: { conversationId: string }) {
     finally { lock.current = false; setBusy(false); }
   }
   if (error) return <div className="dashboard-empty" role="alert"><p>{error}</p><button onClick={() => setRetry(value => value + 1)}>Try again</button><Link href={chatUrl}>Back to conversation</Link></div>;
-  if (!profile) return <p role="status">Loading profile…</p>;
+  if (!profile) return <ProfileSkeleton contact />;
   const name = profile.display_name || 'Roommate Finder member';
   const prefs = profile.preferences;
   const traits = prefs ? (['smoking', 'sleep_schedule', 'cleanliness', 'noise_level', 'guests', 'pets'] as const).flatMap(key => prefs[key] ? [habits[prefs[key]!] || prefs[key]!] : []) : [];

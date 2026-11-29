@@ -1,5 +1,6 @@
 'use client';
 
+import { BlockedUsersSkeleton } from './page-skeletons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -53,7 +54,7 @@ export function BlockedUsers() {
   return <section className="blocked-users-page" aria-labelledby="blocked-users-title">
     <header className="notification-preferences-heading"><Link href="/dashboard/profile" aria-label="Back to profile"><ArrowLeft size={24} strokeWidth={1.7} /></Link><div><h1 id="blocked-users-title">Blocked Users</h1><p>People you have blocked can’t message you or interact with your profile</p></div></header>
     <div className="blocked-users-content">
-      {loadError ? <div className="notification-preferences-error" role="alert"><p>{loadError}</p><button onClick={() => { setLoadError(''); setAttempt(value => value + 1); }}>Try again</button></div> : users === null ? <p role="status">Loading blocked users…</p> : <>
+      {loadError ? <div className="notification-preferences-error" role="alert"><p>{loadError}</p><button onClick={() => { setLoadError(''); setAttempt(value => value + 1); }}>Try again</button></div> : users === null ? <BlockedUsersSkeleton /> : <>
         {actionError && <p className="notification-preferences-error" role="alert">{actionError}</p>}
         {notice && <p className="notification-preferences-success" role="status">{notice}</p>}
         {users.length ? <ul className="blocked-users-list" aria-label="People you blocked">{users.map(user => <li key={user.id}>

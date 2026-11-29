@@ -51,7 +51,7 @@ function PerformanceChart({ days, property }: { days: Day[]; property: boolean }
     </g>)}
   </svg>;
 }
-export function ListerAnalytics({ listings }: { listings: OwnedListing[] | null }) {
+export function ListerAnalytics({ listings, pendingAccount = false }: { listings: OwnedListing[] | null; pendingAccount?: boolean }) {
   const today = new Date().toISOString().slice(0,10);
   const params = useSearchParams();
   const listingId = params.get('property');
@@ -74,6 +74,7 @@ export function ListerAnalytics({ listings }: { listings: OwnedListing[] | null 
   const [retry, setRetry] = useState(0);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
+    if (pendingAccount) return;
     const controller = new AbortController();
     async function load() {
       try {
@@ -85,7 +86,7 @@ export function ListerAnalytics({ listings }: { listings: OwnedListing[] | null 
     }
     void load();
     return () => controller.abort();
-  }, [end, listingId, retry]);
+  }, [end, listingId, retry, pendingAccount]);
   const currentReport = report?.end === end && (report.listing_id || null) === listingId ? report : null;
   const loading = !currentReport;
   const properties = currentReport?.properties || [];

@@ -1,5 +1,6 @@
 'use client';
 
+import { SettingsSkeleton } from './page-skeletons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -65,7 +66,7 @@ export function AccountManagement() {
   return <section aria-labelledby="account-management-title">
     <header className="notification-preferences-heading"><Link href="/dashboard/profile" aria-label="Back to profile"><ArrowLeft size={24} strokeWidth={1.7} /></Link><div><h1 id="account-management-title">Account Management</h1></div></header>
     <div className="account-management-content">
-      {error ? <div className="notification-preferences-error" role="alert"><p>{error}</p><button onClick={() => { setError(''); setAttempt(value => value + 1); }}>Try again</button></div> : !account ? <p role="status">Loading your account…</p> : <>
+      {error ? <div className="notification-preferences-error" role="alert"><p>{error}</p><button onClick={() => { setError(''); setAttempt(value => value + 1); }}>Try again</button></div> : !account ? <SettingsSkeleton label="Loading your account…" groups={[1, 1, 1, 1]} controls={false} /> : <>
         {notice && <p className="notification-preferences-success" role="status">{notice}</p>}
         <dl className="account-management-details">
           <div className="account-management-email"><div><dt>Email</dt><dd>{account.email}</dd></div><button className="account-management-primary" onClick={open}>Change email</button></div>

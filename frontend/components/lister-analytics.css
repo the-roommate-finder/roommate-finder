@@ -64,7 +64,8 @@
 .analytics-loading-chart { aspect-ratio:744/200; }
 .analytics-loading-chart .dashboard-skeleton,
 .analytics-loading-ring .dashboard-skeleton { height:100%; max-width:none; }
-.analytics-loading-ring { overflow:hidden; }
+.analytics-loading-ring { overflow:hidden; position:relative; }
+.analytics-loading-ring::after { content:""; position:absolute; inset:18%; border-radius:50%; background:#f7f8fa; }
 .analytics-loading-insights { display:grid; gap:12px; margin-top:26px; }
 .analytics-grid[aria-busy="true"] .analytics-properties .dashboard-skeleton-copy { min-width:48px; }
 .analytics-cover { width:clamp(78px,10vw,146px); aspect-ratio:1.8; border-radius:9px; overflow:hidden; display:grid; place-items:center; background:#e7e9eb; flex:none; }
