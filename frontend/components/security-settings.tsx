@@ -32,7 +32,6 @@ export function SecuritySettings() {
   const [confirmation, setConfirmation] = useState('');
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const lock = useRef(false);
   const alertLock = useRef(false);
@@ -77,7 +76,7 @@ export function SecuritySettings() {
       if (response.status === 401) { router.replace('/login'); throw new Error('Please sign in again.'); }
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Unable to change your password. Please try again.');
-      setCurrent(''); setPassword(''); setConfirmation(''); setDone(true);
+      window.location.replace('/login');
     } catch (reason) { setFormError(reason instanceof Error ? reason.message : 'Unable to change your password.'); }
     finally { lock.current = false; setBusy(false); }
   }
@@ -93,10 +92,10 @@ export function SecuritySettings() {
         <section className="security-section"><h2>Security alerts</h2><div className="security-setting-row notification-preferences-row"><span id="security-alert-label">Notify me about unfamiliar login attempts</span><button type="button" role="switch" aria-labelledby="security-alert-label" aria-checked={data.login_alerts} disabled={saving} onClick={toggleAlerts}><span className="notification-switch-track"><span /></span></button></div>{notice && <p className="notification-preferences-success" role="status">{notice}</p>}</section>
       </>}
     </div>
-    <dialog ref={dialog} className="security-dialog" aria-labelledby="security-password-title" onCancel={event => { if (busy) event.preventDefault(); else if (done) router.replace('/login'); }}>
-      {!done && <button className="security-close" aria-label="Close change password" disabled={busy} onClick={() => dialog.current?.close()}><X size={22} /></button>}
-      <h2 id="security-password-title">{done ? 'Password changed' : 'Change password'}</h2>
-      {done ? <><p role="status">Your password has been updated. Please log in with your new password.</p><Link href="/login" className="security-primary">Back to login</Link></> : <form key={formKey} onSubmit={event => { event.preventDefault(); void changePassword(); }} aria-busy={busy}>
+    <dialog ref={dialog} className="security-dialog" aria-labelledby="security-password-title" onCancel={event => { if (busy) event.preventDefault(); }}>
+      <button className="security-close" aria-label="Close change password" disabled={busy} onClick={() => dialog.current?.close()}><X size={22} /></button>
+      <h2 id="security-password-title">Change password</h2>
+      <form key={formKey} onSubmit={event => { event.preventDefault(); void changePassword(); }} aria-busy={busy}>
         <PasswordField label="Current password" value={current} onChange={setCurrent} disabled={busy} current />
         <PasswordField label="New password" value={password} onChange={setPassword} disabled={busy} />
         <PasswordStrength password={password} />
@@ -104,7 +103,7 @@ export function SecuritySettings() {
         {formError && <p className="notification-preferences-error" role="alert">{formError}</p>}
         <button className="security-primary" disabled={busy}>{busy ? 'Changing password…' : 'Save new password'}</button>
         <Link className="security-forgot" href="/forgot-password">Forgot your password?</Link>
-      </form>}
+      </form>
     </dialog>
   </section>;
 }

@@ -15,11 +15,10 @@ export function ResetPasswordForm({ token, pendingNavigation = false }: { token:
   const pending = useRef(false);
   const [error, setError] = useState('');
   const [invalidLink, setInvalidLink] = useState(!token);
-  const [done, setDone] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending.current || !token || invalidLink || done) return;
+    if (pending.current || !token || invalidLink) return;
     if (password.length < 6 || password.length > 50 || !/[A-Z]/.test(password) ||
         !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[!-/:-@\[-`{-~]/.test(password)) {
       setError('Use 6–50 characters with at least one uppercase letter, one lowercase letter, one number and one special character.');
@@ -41,16 +40,14 @@ export function ResetPasswordForm({ token, pendingNavigation = false }: { token:
         }
         throw new Error(data.message || 'Unable to reset your password. Please try again.');
       }
-      setPassword(''); setConfirmation(''); setDone(true);
-      window.history.replaceState(null, '', '/reset-password');
+      window.location.replace('/login');
     } catch (error) {
       setError(error instanceof Error && error.name !== 'TimeoutError' ? error.message : 'Unable to reach the server. Please try again.');
     } finally { pending.current = false; setBusy(false); }
   }
 
-  return <AuthShell variant="reset" title={done ? 'Password reset successful' : 'Reset Your Password'} subtitle={done ? 'You can now log in with your new password.' : 'Choose a new password to secure your account.'}>
-    {done ? <div className="reset-result"><p role="status">Your password has been updated.</p><Link href="/login" className="primary-button">Back to login</Link></div>
-      : invalidLink && !pendingNavigation ? <div className="reset-result"><p className="form-feedback error" role="alert">{error || 'Open the reset link from your email, or request a new one below.'}</p><Link href="/forgot-password" className="primary-button">Request new reset link</Link><p className="switch-auth"><Link href="/login">Back to login</Link></p></div>
+  return <AuthShell variant="reset" title="Reset Your Password" subtitle="Choose a new password to secure your account.">
+    {invalidLink && !pendingNavigation ? <div className="reset-result"><p className="form-feedback error" role="alert">{error || 'Open the reset link from your email, or request a new one below.'}</p><Link href="/forgot-password" className="primary-button">Request new reset link</Link><p className="switch-auth"><Link href="/login">Back to login</Link></p></div>
       : <form className="credentials-form" onSubmit={submit} noValidate aria-busy={busy}>
         <label className="field" htmlFor="reset-new-password">New Password</label>
         <div className="password-wrap"><input id="reset-new-password" className="reset-password-input" type={visible ? 'text' : 'password'} autoComplete="new-password" value={password} minLength={6} maxLength={50} required disabled={busy} aria-describedby="password-strength" onChange={event => { setPassword(event.target.value); setError(''); }} />
