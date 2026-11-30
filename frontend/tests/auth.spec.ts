@@ -1,12 +1,27 @@
 import { test, expect } from '@playwright/test';
 
-test('role selection preserves the selected role on signup', async ({ page }) => {
-  await page.goto('/role-selection');
-  await page.getByText('List a Property', { exact: true }).click();
-  await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await expect(page).toHaveURL(/signup\?role=lister/);
-  await expect(page.getByText('Creating account as a Property Lister')).toBeVisible();
-});
+for (const { width, role, label } of [
+  { width: 1440, role: 'lister', label: 'List a Property' },
+  { width: 800, role: 'seeker', label: 'Find a Room or Roommate' },
+  { width: 390, role: 'seeker', label: 'Find a Room or Roommate' },
+]) {
+  test(`role selection fits at ${width}px and continues as a ${role}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    await page.goto('/role-selection');
+    const image = page.locator('.role-image-panel');
+    if (width > 760) {
+      await expect(image).toBeVisible();
+      const form = await page.locator('.role-form-panel').boundingBox();
+      expect((await image.boundingBox())!.x).toBeCloseTo(form!.x + form!.width, 0);
+    } else {
+      await expect(image).toBeHidden();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.getByText(label, { exact: true }).click();
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`signup[?]role=${role}$`));
+  });
+}
 
 test('signup validates confirmation then submits the role and shows verification', async ({ page }) => {
   await page.goto('/signup?role=lister');

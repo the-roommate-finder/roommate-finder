@@ -15,6 +15,12 @@ export function AuthShell({ children, variant, title, subtitle }: {
     <LogoSlot />
     <h1>{title}</h1><p className="auth-subtitle">{subtitle}</p>{children}
   </section>;
+  if (variant === 'role') {
+    return <main className="auth-page role-page role-split-layout">
+      <div className="role-form-panel">{card}</div>
+      <div className="role-image-panel" aria-hidden="true" />
+    </main>;
+  }
   if (variant === 'login') {
     return <main className="auth-page login-page login-split-layout">
       <div className="login-image-panel" data-asset-slot="login-background-image">
