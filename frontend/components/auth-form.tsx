@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
+import { AuthTransitionLink } from './auth-transition-link';
 import { AuthShell } from './auth-shell';
 import { PasswordStrength } from './password-strength';
 
@@ -63,7 +64,7 @@ export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: '
       </span></label>}
       {!signup && <Link className="forgot-link" href="/forgot-password">Forgot Password?</Link>}
       <button className="primary-button submit-button" disabled={busy} type="submit">{busy ? 'Please wait…' : signup ? 'Create account' : 'Login'}</button>
-      <p className="switch-auth">{signup ? 'Already have an account? ' : 'Don’t have an account? '}<Link href={signup ? '/login' : '/role-selection'}>{signup ? 'Login' : 'Create one'}</Link></p>
+      <p className="switch-auth">{signup ? 'Already have an account? ' : 'Don’t have an account? '}<AuthTransitionLink href={signup ? '/login' : '/role-selection'}>{signup ? 'Login' : 'Create one'}</AuthTransitionLink></p>
     </form>
     {(error || notice) && <p className={`form-feedback ${error ? 'error' : 'success'}`} role={error ? 'alert' : 'status'}>{error || notice}</p>}
     <div className="auth-divider"><span />Or<span /></div>

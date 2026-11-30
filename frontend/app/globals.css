@@ -226,3 +226,18 @@ button:disabled { cursor:wait; opacity:.65; }
   :is(.login-form-panel,.role-form-panel) { padding: 24px 16px; }
   :is(.login-image-panel,.role-image-panel) { display: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-auth-snapshot] :is(.login-image-panel, .role-image-panel) { view-transition-name: auth-photo; }
+  [data-auth-snapshot] .login-card { view-transition-name: login-form; }
+  [data-auth-snapshot] .role-card { view-transition-name: role-form; }
+  [data-auth-snapshot] .signup-card { view-transition-name: signup-form; }
+  ::view-transition-group(auth-photo) {
+    z-index: 1;
+    animation-duration: 300ms;
+    animation-timing-function: ease-in-out;
+  }
+  ::view-transition-group(login-form),
+  ::view-transition-group(role-form),
+  ::view-transition-group(signup-form) { animation-duration: 200ms; }
+}
