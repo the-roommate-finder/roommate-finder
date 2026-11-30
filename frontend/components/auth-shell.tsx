@@ -18,7 +18,12 @@ export function AuthShell({ children, variant, title, subtitle }: {
   if (variant === 'role') {
     return <main className="auth-page role-page role-split-layout">
       <div className="role-form-panel">{card}</div>
-      <div className="role-image-panel" aria-hidden="true" />
+      <div className="role-image-panel">
+        <div className="role-image-copy">
+          <h2>Connecting the right people<br />with the right spaces.</h2>
+          <p>Your space. Your choice.</p>
+        </div>
+      </div>
     </main>;
   }
   if (variant === 'login') {
