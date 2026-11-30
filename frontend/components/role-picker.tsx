@@ -1,7 +1,7 @@
 import { House, Users } from 'lucide-react';
 import { AuthShell } from './auth-shell';
 export function RolePicker() {
-  return <AuthShell variant="role" title="What brings you here?" subtitle="Select your role to access the features that matter most to you.">
+  return <AuthShell variant="role" title="What brings you here?" subtitle="Choose how you'd like to use Roommate Finder.">
     <form className="role-form" action="/signup" method="get">
       <fieldset className="role-options"><legend className="sr-only">Choose your role</legend>
       {[
