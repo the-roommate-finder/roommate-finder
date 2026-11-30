@@ -406,7 +406,7 @@ in `components/help-support.tsx` and reflects the currently available app featur
 left and a centered form on the right, retaining its white rounded card and soft shadow.
 At widths of 760px or less,
 only the form is shown. Short screens scroll at page level.
-The left panel displays `public/auth_img.jpg`, centered and cropped to cover the panel.
+The left panel displays `public/auth_img.svg`, centered and cropped to cover the panel.
 Replace that file or override `--login-background-image` on `.login-image-panel`
 in `app/globals.css` to change the photo. Other authentication screens retain their current layout.
 

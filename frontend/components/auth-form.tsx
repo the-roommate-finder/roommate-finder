@@ -50,7 +50,7 @@ export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: '
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to connect. Please try again.'); }
     finally { setBusy(false); }
   }
-  return <AuthShell variant={mode} title={signup ? 'Create Your Account' : 'Welcome back!'} subtitle={signup ? `Creating account as a ${role === 'lister' ? 'Property Lister' : 'Room Seeker/Roommate Finder'}` : 'Login to your dashboard to find roommates, explore shared apartments and manage your listing with ease.'}>
+  return <AuthShell variant={mode} title={signup ? 'Create Your Account' : 'Welcome back!'} subtitle={signup ? `Creating account as a ${role === 'lister' ? 'Property Lister' : 'Room Seeker/Roommate Finder'}` : 'Log in to find roommates, explore shared apartments, and manage your listings.'}>
     <form className="credentials-form" onSubmit={submit}>
       {signup && <label className="field">Full Name<input name="name" autoComplete="name" placeholder="Dan Jimoh" required maxLength={100} /></label>}
       <label className="field">Email<input name="email" type="email" autoComplete="email" placeholder="olivia@untitledui.com" required /></label>
@@ -63,7 +63,7 @@ export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: '
       </span></label>}
       {!signup && <Link className="forgot-link" href="/forgot-password">Forgot Password?</Link>}
       <button className="primary-button submit-button" disabled={busy} type="submit">{busy ? 'Please wait…' : signup ? 'Create account' : 'Login'}</button>
-      <p className="switch-auth">{signup ? 'Already have an account? ' : 'Don’t have an account? '}<Link href={signup ? '/login' : '/role-selection'}>{signup ? 'Login' : 'Create an account'}</Link></p>
+      <p className="switch-auth">{signup ? 'Already have an account? ' : 'Don’t have an account? '}<Link href={signup ? '/login' : '/role-selection'}>{signup ? 'Login' : 'Create one'}</Link></p>
     </form>
     {(error || notice) && <p className={`form-feedback ${error ? 'error' : 'success'}`} role={error ? 'alert' : 'status'}>{error || notice}</p>}
     <div className="auth-divider"><span />Or<span /></div>
