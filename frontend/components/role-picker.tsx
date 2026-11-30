@@ -5,8 +5,8 @@ export function RolePicker() {
     <form className="role-form" action="/signup" method="get">
       <fieldset className="role-options"><legend className="sr-only">Choose your role</legend>
       {[
-        ['seeker', 'Find a Room or Roommate', 'Discover compatible roommates and shared housing opportunities'],
-        ['lister', 'List a Property', 'Advertise available rooms and connect with potential tenants'],
+        ['seeker', 'Find a Room or Roommate', 'Discover available rooms and connect with compatible roommates.'],
+        ['lister', 'List a Property', 'List your available space and connect with potential tenants.'],
       ].map(([value, title, description]) => <label key={value} className="role-option">
         <input type="radio" name="role" value={value} defaultChecked={value === 'seeker'} className="sr-only" />
         <span className="role-icon-slot" aria-hidden="true">
