@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Eye, EyeOff, X } from 'lucide-react';
-import { PasswordStrength } from './password-strength';
+import { meetsPasswordMinimum, passwordLengthHint, PasswordStrength } from './password-strength';
 
 type Security = { password_changed_at: string | null; login_alerts: boolean; login_activity: { id: string; os: string; browser: string; location: string | null; created_at: string }[] };
 function dateLabel(value: string) {
@@ -17,7 +17,7 @@ function dateLabel(value: string) {
 function PasswordField({ label, value, onChange, disabled, current = false }: { label: string; value: string; onChange: (value: string) => void; disabled: boolean; current?: boolean }) {
   const [visible, setVisible] = useState(false);
   const id = `security-${label.toLowerCase().replaceAll(' ', '-')}`;
-  return <div className="security-password-field"><label htmlFor={id}>{label}</label><div><input id={id} type={visible ? 'text' : 'password'} autoComplete={current ? 'current-password' : 'new-password'} required maxLength={current ? 128 : 50} value={value} disabled={disabled} onChange={event => onChange(event.target.value)} /><button type="button" aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`} aria-pressed={visible} onClick={() => setVisible(v => !v)}>{visible ? <EyeOff size={20} /> : <Eye size={20} />}</button></div></div>;
+  return <div className="security-password-field"><label htmlFor={id}>{label}</label><div><input id={id} type={visible ? 'text' : 'password'} autoComplete={current ? 'current-password' : 'new-password'} required value={value} disabled={disabled} onChange={event => onChange(event.target.value)} /><button type="button" aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`} aria-pressed={visible} onClick={() => setVisible(v => !v)}>{visible ? <EyeOff size={20} /> : <Eye size={20} />}</button></div></div>;
 }
 
 export function SecuritySettings() {
@@ -67,8 +67,9 @@ export function SecuritySettings() {
     if (lock.current) return;
     if (password !== confirmation) { setFormError('Passwords do not match.'); return; }
     if (password === current) { setFormError('New password must differ from your current password.'); return; }
-    if (password.length < 6 || password.length > 50 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[!-/:-@\[-`{-~]/.test(password)) {
-      setFormError('Use 6–50 characters with an uppercase letter, lowercase letter, number and special character.'); return;
+    if (!meetsPasswordMinimum(password)) {
+      setFormError(passwordLengthHint);
+      return;
     }
     lock.current = true; setBusy(true); setFormError('');
     try {

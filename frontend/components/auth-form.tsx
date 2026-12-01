@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
 import { AuthTransitionLink, useAuthNavigation } from './auth-transition-link';
 import { AuthShell } from './auth-shell';
-import { PasswordStrength } from './password-strength';
+import { meetsPasswordMinimum, passwordLengthHint, PasswordStrength } from './password-strength';
 
 export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: 'signup' | 'login'; role?: 'seeker' | 'lister'; initialError?: string }) {
   const signup = mode === 'signup';
@@ -38,8 +38,7 @@ export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: '
     const source = event.currentTarget.closest('main');
     const data = new FormData(event.currentTarget);
     if (signup && data.get('password') !== data.get('confirm')) { setError('Your passwords must match.'); return; }
-    // Special characters are ASCII punctuation, including underscores, not spaces.
-    if (signup && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!-/:-@\[-`{-~]).{6,50}(?![\s\S])/.test(String(data.get('password')))) { setError('Use 6–50 characters with an uppercase letter, a lowercase letter, a number, and a special character.'); return; }
+    if (signup && !meetsPasswordMinimum(String(data.get('password')))) { setError(passwordLengthHint); return; }
     setBusy(true);
     try {
       const address = String(data.get('email')).trim().toLowerCase();
@@ -56,7 +55,7 @@ export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: '
     <form className="credentials-form" onSubmit={submit}>
       {signup && <label className="field">Full Name<input name="name" autoComplete="name" placeholder="Dan Jimoh" required maxLength={100} /></label>}
       <label className="field">Email<input name="email" type="email" autoComplete="email" placeholder="olivia@untitledui.com" required /></label>
-      <label className={`field ${signup ? '' : 'login-password'}`}>Password<span className="password-wrap"><input name="password" type={visible ? 'text' : 'password'} autoComplete={signup ? 'new-password' : 'current-password'} placeholder={signup ? 'minimum of 6 characters' : '********'} required minLength={signup ? 6 : 1} maxLength={signup ? 50 : undefined} onChange={signup ? event => setPassword(event.target.value) : undefined} aria-describedby={signup ? 'password-strength' : undefined} />
+      <label className={`field ${signup ? '' : 'login-password'}`}>Password<span className="password-wrap"><input name="password" type={visible ? 'text' : 'password'} autoComplete={signup ? 'new-password' : 'current-password'} placeholder={signup ? 'minimum of 6 characters' : '********'} required minLength={signup ? 6 : 1} onChange={signup ? event => setPassword(event.target.value) : undefined} aria-describedby={signup ? 'password-strength' : undefined} />
         <button type="button" aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={20} /> : <Eye size={20} />}</button>
       </span></label>
       {signup && <PasswordStrength password={password} />}

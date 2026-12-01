@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { AuthTransitionLink } from './auth-transition-link';
 import { Eye, EyeOff } from 'lucide-react';
 import { AuthShell } from './auth-shell';
-import { PasswordStrength } from './password-strength';
+import { meetsPasswordMinimum, passwordLengthHint, PasswordStrength } from './password-strength';
 
 export function ResetPasswordForm({ token, pendingNavigation = false }: { token: string | null; pendingNavigation?: boolean }) {
   const [password, setPassword] = useState('');
@@ -19,9 +19,8 @@ export function ResetPasswordForm({ token, pendingNavigation = false }: { token:
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending.current || !token || invalidLink) return;
-    if (password.length < 6 || password.length > 50 || !/[A-Z]/.test(password) ||
-        !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[!-/:-@\[-`{-~]/.test(password)) {
-      setError('Use 6–50 characters with at least one uppercase letter, one lowercase letter, one number and one special character.');
+    if (!meetsPasswordMinimum(password)) {
+      setError(passwordLengthHint);
       return;
     }
     if (password !== confirmation) { setError('Passwords do not match.'); return; }
@@ -50,12 +49,12 @@ export function ResetPasswordForm({ token, pendingNavigation = false }: { token:
     {invalidLink && !pendingNavigation ? <div className="reset-result"><p className="form-feedback error" role="alert">{error || 'Open the reset link from your email, or request a new one below.'}</p><AuthTransitionLink href="/forgot-password" className="primary-button">Request new reset link</AuthTransitionLink><p className="switch-auth"><AuthTransitionLink href="/login">Back to login</AuthTransitionLink></p></div>
       : <form className="credentials-form" onSubmit={submit} noValidate aria-busy={busy}>
         <label className="field" htmlFor="reset-new-password">New Password</label>
-        <div className="password-wrap"><input id="reset-new-password" className="reset-password-input" type={visible ? 'text' : 'password'} autoComplete="new-password" value={password} minLength={6} maxLength={50} required disabled={busy} aria-describedby="password-strength" onChange={event => { setPassword(event.target.value); setError(''); }} />
+        <div className="password-wrap"><input id="reset-new-password" className="reset-password-input" type={visible ? 'text' : 'password'} autoComplete="new-password" value={password} minLength={6} required disabled={busy} aria-describedby="password-strength" onChange={event => { setPassword(event.target.value); setError(''); }} />
           <button type="button" aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible} onClick={() => setVisible(value => !value)}>{visible ? <EyeOff size={20} /> : <Eye size={20} />}</button>
         </div>
         <PasswordStrength password={password} />
         <label className="field" htmlFor="reset-confirm-password">Confirm New Password</label>
-        <div className="password-wrap"><input id="reset-confirm-password" className="reset-password-input" type={confirmVisible ? 'text' : 'password'} autoComplete="new-password" value={confirmation} maxLength={50} required disabled={busy} onChange={event => { setConfirmation(event.target.value); setError(''); }} />
+        <div className="password-wrap"><input id="reset-confirm-password" className="reset-password-input" type={confirmVisible ? 'text' : 'password'} autoComplete="new-password" value={confirmation} required disabled={busy} onChange={event => { setConfirmation(event.target.value); setError(''); }} />
           <button type="button" aria-label={confirmVisible ? 'Hide confirm password' : 'Show confirm password'} aria-pressed={confirmVisible} onClick={() => setConfirmVisible(value => !value)}>{confirmVisible ? <EyeOff size={20} /> : <Eye size={20} />}</button>
         </div>
         {error && <p className="form-feedback error" role="alert">{error}</p>}

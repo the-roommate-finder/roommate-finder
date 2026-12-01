@@ -42,13 +42,8 @@ button:disabled { cursor:wait; opacity:.65; }
 .password-strength-meter { display:flex; gap:5px; margin:7px 0 10px; }
 .password-strength-meter span { height:4px; flex:1; border-radius:4px; background:#e5e7eb; }
 .password-strength[data-score="1"] [data-filled="true"] { background:#b42318; }
-.password-strength[data-score="2"] [data-filled="true"] { background:#a16207; }
+.password-strength[data-score="2"] [data-filled="true"] { background:#eab308; }
 .password-strength[data-score="3"] [data-filled="true"] { background:#166534; }
-.password-requirements { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:5px 12px; }
-.password-requirements li { display:flex; align-items:center; gap:6px; }
-.password-requirements svg { flex-shrink:0; }
-.password-requirements [data-met="true"] { color:#166534; }
-.password-strength-tip { margin:8px 0 0; }
 .password-wrap button { position:absolute; right:14px; top:50%; transform:translateY(-50%); border:0; background:transparent; color:#111827ad; padding:0; }
 .login-password { font-family:'Plus Jakarta Sans Variable',sans-serif; font-size:16px; line-height:24px; font-weight:400; gap:10px; }
 .login-password input { height:45px; border:1px solid #1118274a; border-radius:10px; padding-right:48px; font-family:'Inter Variable',sans-serif; font-size:13px; }
