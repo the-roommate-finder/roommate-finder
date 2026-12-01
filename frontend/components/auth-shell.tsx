@@ -15,11 +15,11 @@ export function AuthShell({ children, variant, title, subtitle }: {
     <LogoSlot />
     <h1>{title}</h1><p className="auth-subtitle">{subtitle}</p>{children}
   </section>;
-  if (variant === 'role' || variant === 'forgot' || variant === 'otp') {
-    return <main className={`auth-page ${variant}-page role-split-layout`} data-auth-path={{ role: '/role-selection', forgot: '/forgot-password', otp: '/verify-email' }[variant]}>
+  if (variant === 'role' || variant === 'forgot' || variant === 'otp' || variant === 'reset') {
+    return <main className={`auth-page ${variant}-page role-split-layout`} data-auth-path={{ role: '/role-selection', forgot: '/forgot-password', otp: '/verify-email', reset: '/reset-password' }[variant]}>
       <div className="role-form-panel">{card}</div>
       <div className="role-image-panel">
-        {variant === 'otp' ? null : variant === 'forgot' ? (
+        {variant === 'otp' ? null : variant !== 'role' ? (
           <p className="login-image-welcome">Don&apos;t worry,<br />let&apos;s get you back in safely</p>
         ) : <div className="role-image-copy">
           <h2>Connecting the right people<br />with the right spaces.</h2>
@@ -28,17 +28,14 @@ export function AuthShell({ children, variant, title, subtitle }: {
       </div>
     </main>;
   }
-  if (variant === 'login' || variant === 'signup') {
-    return <main className={`auth-page ${variant}-page ${variant}-split-layout`} data-auth-path={`/${variant}`}>
-      <div className="login-image-panel" data-asset-slot="login-background-image">
-        <p className="login-image-welcome">
-          {variant === 'login'
-            ? <>Hey, good to have you back.<br />Pick up right where you left off.</>
-            : <>Your next chapter starts with<br />the right roommate.</>}
-        </p>
-      </div>
-      <div className="login-form-panel">{card}</div>
-    </main>;
-  }
-  return <main className={`auth-page ${variant}-page`}>{card}</main>;
+  return <main className={`auth-page ${variant}-page ${variant}-split-layout`} data-auth-path={`/${variant}`}>
+    <div className="login-image-panel" data-asset-slot="login-background-image">
+      <p className="login-image-welcome">
+        {variant === 'login'
+          ? <>Hey, good to have you back.<br />Pick up right where you left off.</>
+          : <>Your next chapter starts with<br />the right roommate.</>}
+      </p>
+    </div>
+    <div className="login-form-panel">{card}</div>
+  </main>;
 }

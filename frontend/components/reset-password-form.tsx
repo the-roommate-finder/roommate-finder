@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type FormEvent } from 'react';
-import Link from 'next/link';
+import { AuthTransitionLink } from './auth-transition-link';
 import { Eye, EyeOff } from 'lucide-react';
 import { AuthShell } from './auth-shell';
 import { PasswordStrength } from './password-strength';
@@ -47,7 +47,7 @@ export function ResetPasswordForm({ token, pendingNavigation = false }: { token:
   }
 
   return <AuthShell variant="reset" title="Reset Your Password" subtitle="Choose a new password to secure your account.">
-    {invalidLink && !pendingNavigation ? <div className="reset-result"><p className="form-feedback error" role="alert">{error || 'Open the reset link from your email, or request a new one below.'}</p><Link href="/forgot-password" className="primary-button">Request new reset link</Link><p className="switch-auth"><Link href="/login">Back to login</Link></p></div>
+    {invalidLink && !pendingNavigation ? <div className="reset-result"><p className="form-feedback error" role="alert">{error || 'Open the reset link from your email, or request a new one below.'}</p><AuthTransitionLink href="/forgot-password" className="primary-button">Request new reset link</AuthTransitionLink><p className="switch-auth"><AuthTransitionLink href="/login">Back to login</AuthTransitionLink></p></div>
       : <form className="credentials-form" onSubmit={submit} noValidate aria-busy={busy}>
         <label className="field" htmlFor="reset-new-password">New Password</label>
         <div className="password-wrap"><input id="reset-new-password" className="reset-password-input" type={visible ? 'text' : 'password'} autoComplete="new-password" value={password} minLength={6} maxLength={50} required disabled={busy} aria-describedby="password-strength" onChange={event => { setPassword(event.target.value); setError(''); }} />
@@ -60,7 +60,7 @@ export function ResetPasswordForm({ token, pendingNavigation = false }: { token:
         </div>
         {error && <p className="form-feedback error" role="alert">{error}</p>}
         <button className="primary-button submit-button" type="submit" disabled={busy}>{busy ? 'Resetting password…' : 'Reset password'}</button>
-        <p className="switch-auth"><Link href="/login">Back to login</Link></p>
+        <p className="switch-auth"><AuthTransitionLink href="/login">Back to login</AuthTransitionLink></p>
       </form>}
   </AuthShell>;
 }
