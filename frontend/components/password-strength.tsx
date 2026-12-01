@@ -17,7 +17,7 @@ export function PasswordStrength({ password }: { password: string }) {
   const strength = ['Not entered', 'Weak', 'Fair', 'Strong'][score];
 
   return <div id="password-strength" className="password-strength" data-score={score}>
-    <p className="password-strength-label" role="status">{password ? `Password strength: ${strength}` : 'Password strength'}</p>
+    <p className="sr-only" role="status">{password ? `Password strength: ${strength}` : 'Password strength'}</p>
     <div className="password-strength-meter" role="meter" aria-label="Estimated password strength" aria-valuemin={0} aria-valuemax={3} aria-valuenow={score} aria-valuetext={strength}>
       {[1, 2, 3].map(segment => <span key={segment} data-filled={segment <= score} />)}
     </div>
