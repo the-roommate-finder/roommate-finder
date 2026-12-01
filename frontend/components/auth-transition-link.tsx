@@ -6,14 +6,12 @@ import { useRef, type ReactNode } from 'react';
 
 let switching = false;
 
-export function AuthTransitionLink({ href, children }: {
-  href: '/login' | '/role-selection'; children: ReactNode;
-}) {
-  const router = useRouter();
-  const link = useRef<HTMLAnchorElement>(null);
+type AuthLinkPath = '/login' | '/role-selection' | '/forgot-password';
+type AuthDestination = AuthLinkPath | `/signup?role=${'seeker' | 'lister'}`;
 
-  return <Link ref={link} href={href} onNavigate={event => {
-    const source = link.current?.closest('main');
+function useAuthNavigation() {
+  const router = useRouter();
+  return (href: AuthDestination, source: HTMLElement | null, event: { preventDefault(): void }) => {
     if (!source || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     event.preventDefault();
     if (switching) return;
@@ -24,7 +22,7 @@ export function AuthTransitionLink({ href, children }: {
       delete source.dataset.authSnapshot;
       router.push(href);
       await new Promise<void>(resolve => {
-        const selector = href === '/login' ? '.login-split-layout' : '.role-split-layout';
+        const selector = `main[data-auth-path="${href.split('?')[0]}"]`;
         const observer = new MutationObserver(check);
         // Reveal the loading UI if the destination takes longer than the animation.
         const timeout = window.setTimeout(finish, 800);
@@ -53,5 +51,22 @@ export function AuthTransitionLink({ href, children }: {
       delete source.dataset.authSnapshot;
       if (destination) delete destination.dataset.authSnapshot;
     }).catch(() => {});
-  }}>{children}</Link>;
+  };
+}
+
+export function AuthTransitionLink({ href, children, className }: { href: AuthLinkPath; children: ReactNode; className?: string }) {
+  const navigate = useAuthNavigation();
+  const link = useRef<HTMLAnchorElement>(null);
+  return <Link ref={link} className={className} href={href} onNavigate={event => navigate(href, link.current?.closest('main') ?? null, event)}>
+    {children}
+  </Link>;
+}
+
+export function RoleSelectionForm({ children }: { children: ReactNode }) {
+  const navigate = useAuthNavigation();
+  return <form className="role-form" action="/signup" method="get" onSubmit={event => {
+    const form = event.currentTarget;
+    const role = new FormData(form).get('role') === 'lister' ? 'lister' : 'seeker';
+    navigate(`/signup?role=${role}`, form.closest('main'), event);
+  }}>{children}</form>;
 }

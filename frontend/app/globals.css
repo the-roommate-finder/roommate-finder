@@ -54,7 +54,7 @@ button:disabled { cursor:wait; opacity:.65; }
 .login-password input { height:45px; border:1px solid #1118274a; border-radius:10px; padding-right:48px; font-family:'Inter Variable',sans-serif; font-size:13px; }
 .forgot-link { display:block; padding:0; border:0; background:none; text-align:right; color:#d92d20; font-size:14px; line-height:20px; margin:10px 0 0 auto; }
 .submit-button { margin-top:40px; }
-.login-card .submit-button { width:100%; }
+:is(.login-card,.signup-card,.forgot-card) .submit-button { width:100%; }
 .switch-auth { font-family:'Inter Variable',sans-serif; font-size:15px; line-height:18px; text-align:center; color:#1e1e1e; margin:15px 0 0; }
 .switch-auth a { color:#00006d; }
 .auth-divider { display:flex; align-items:center; gap:11px; width:438px; max-width:calc(100% - 48px); margin:89px auto 0; font-family:'Inter Variable',sans-serif; font-size:16px; line-height:20px; }
@@ -98,17 +98,17 @@ button:disabled { cursor:wait; opacity:.65; }
 }
 /* Keep the taller auth forms compact without shrinking text or clipping content. */
 .signup-page, .login-page { --auth-page-inset:clamp(12px,2dvh,24px); padding:var(--auth-page-inset) 16px; }
-:is(.signup-card,.login-card) { position:relative; padding-block:clamp(16px,2.5dvh,28px); }
-:is(.signup-card,.login-card) .logo-slot { width:101px; height:56px; }
-:is(.signup-card,.login-card) h1 { margin-top:12px; }
-:is(.signup-card,.login-card) .auth-subtitle { margin-top:12px; }
-:is(.signup-card,.login-card) .credentials-form { margin-top:20px; }
-:is(.signup-card,.login-card) .field+.field,
+:is(.signup-card,.login-card,.forgot-card) { position:relative; padding-block:clamp(16px,2.5dvh,28px); }
+:is(.signup-card,.login-card,.forgot-card) .logo-slot { width:101px; height:56px; }
+:is(.signup-card,.login-card,.forgot-card) h1 { margin-top:12px; }
+:is(.signup-card,.login-card,.forgot-card) .auth-subtitle { margin-top:12px; }
+:is(.signup-card,.login-card,.forgot-card) .credentials-form { margin-top:20px; }
+:is(.signup-card,.login-card,.forgot-card) .field+.field,
 .signup-card .password-strength+.field { margin-top:14px; }
 .signup-card .password-wrap input { padding-right:48px; }
 .signup-card .password-wrap button { right:0; width:44px; height:44px; display:grid; place-items:center; }
-:is(.signup-card,.login-card) .submit-button { margin-top:20px; }
-:is(.signup-card,.login-card) .auth-divider { margin-top:18px; }
+:is(.signup-card,.login-card,.forgot-card) .submit-button { margin-top:20px; }
+:is(.signup-card,.login-card,.forgot-card) .auth-divider { margin-top:18px; }
 .signup-card .signup-terms { margin-top:18px; }
 .reset-page { min-height:100dvh; align-items:center; padding:24px 16px; }
 .reset-card { padding:28px 0; }
@@ -163,7 +163,7 @@ button:disabled { cursor:wait; opacity:.65; }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important; } }
 
 /* Login photo is served from public/auth_img.svg. */
-.auth-page:is(.login-split-layout,.role-split-layout) {
+.auth-page:is(.login-split-layout,.signup-split-layout,.role-split-layout) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
@@ -195,7 +195,7 @@ button:disabled { cursor:wait; opacity:.65; }
   background-repeat: no-repeat;
 }
 .role-card .logo-slot { width:fit-content; height:auto; }
-.login-card .logo-slot { display:grid; place-items:center; }
+:is(.login-card,.signup-card,.forgot-card) .logo-slot { display:grid; place-items:center; }
 :is(.login-image-panel,.role-image-panel)::before {
   content: '';
   position: absolute;
@@ -222,7 +222,7 @@ button:disabled { cursor:wait; opacity:.65; }
 .role-image-copy h2 { font:inherit; }
 .role-image-copy p { margin-top:10px; font-size:0.8em; }
 @media (max-width: 760px) {
-  .auth-page:is(.login-split-layout,.role-split-layout) { grid-template-columns: minmax(0, 1fr); }
+  .auth-page:is(.login-split-layout,.signup-split-layout,.role-split-layout) { grid-template-columns: minmax(0, 1fr); }
   :is(.login-form-panel,.role-form-panel) { padding: 24px 16px; }
   :is(.login-image-panel,.role-image-panel) { display: none; }
 }
@@ -231,6 +231,7 @@ button:disabled { cursor:wait; opacity:.65; }
   [data-auth-snapshot] :is(.login-image-panel, .role-image-panel) { view-transition-name: auth-photo; }
   [data-auth-snapshot] .login-card { view-transition-name: login-form; }
   [data-auth-snapshot] .role-card { view-transition-name: role-form; }
+  [data-auth-snapshot] .forgot-card { view-transition-name: forgot-form; }
   [data-auth-snapshot] .signup-card { view-transition-name: signup-form; }
   ::view-transition-group(auth-photo) {
     z-index: 1;
@@ -239,5 +240,6 @@ button:disabled { cursor:wait; opacity:.65; }
   }
   ::view-transition-group(login-form),
   ::view-transition-group(role-form),
+  ::view-transition-group(forgot-form),
   ::view-transition-group(signup-form) { animation-duration: 200ms; }
 }

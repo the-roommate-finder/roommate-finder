@@ -1,9 +1,9 @@
 import { House, Users } from 'lucide-react';
-import { AuthTransitionLink } from './auth-transition-link';
+import { AuthTransitionLink, RoleSelectionForm } from './auth-transition-link';
 import { AuthShell } from './auth-shell';
 export function RolePicker() {
   return <AuthShell variant="role" title="What brings you here?" subtitle="Choose how you'd like to use Roommate Finder.">
-    <form className="role-form" action="/signup" method="get">
+    <RoleSelectionForm>
       <fieldset className="role-options"><legend className="sr-only">Choose your role</legend>
       {[
         ['seeker', 'Find a Room or Roommate', 'Discover available rooms and connect with compatible roommates.'],
@@ -17,6 +17,6 @@ export function RolePicker() {
       </label>)}
       </fieldset><button className="primary-button" type="submit">Continue</button>
       <p className="switch-auth">Already have an account? <AuthTransitionLink href="/login">Login</AuthTransitionLink></p>
-    </form>
+    </RoleSelectionForm>
   </AuthShell>;
 }

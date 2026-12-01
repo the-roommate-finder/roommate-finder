@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { AuthTransitionLink } from './auth-transition-link';
 import { AuthShell } from './auth-shell';
 
 export function ForgotPasswordForm() {
@@ -36,7 +36,7 @@ export function ForgotPasswordForm() {
     <form className="credentials-form" onSubmit={submit}>
       <label className="field">Email<input name="email" type="email" autoComplete="email" placeholder="Enter your email address" required /></label>
       <button className="primary-button submit-button" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button>
-      <p className="switch-auth"><Link href="/login">Back to login</Link></p>
+      <p className="switch-auth"><AuthTransitionLink href="/login">Back to login</AuthTransitionLink></p>
     </form>
     {(error || notice) && <p className={`form-feedback ${error ? 'error' : 'success'}`} role={error ? 'alert' : 'status'}>{error || notice}</p>}
   </AuthShell>;

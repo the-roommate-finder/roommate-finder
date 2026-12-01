@@ -15,22 +15,26 @@ export function AuthShell({ children, variant, title, subtitle }: {
     <LogoSlot />
     <h1>{title}</h1><p className="auth-subtitle">{subtitle}</p>{children}
   </section>;
-  if (variant === 'role') {
-    return <main className="auth-page role-page role-split-layout">
+  if (variant === 'role' || variant === 'forgot') {
+    return <main className={`auth-page ${variant}-page role-split-layout`} data-auth-path={variant === 'role' ? '/role-selection' : '/forgot-password'}>
       <div className="role-form-panel">{card}</div>
       <div className="role-image-panel">
-        <div className="role-image-copy">
+        {variant === 'forgot' ? (
+          <p className="login-image-welcome">Don&apos;t worry,<br />let&apos;s get you back in safely</p>
+        ) : <div className="role-image-copy">
           <h2>Connecting the right people<br />with the right spaces.</h2>
           <p>Your space. Your choice.</p>
-        </div>
+        </div>}
       </div>
     </main>;
   }
-  if (variant === 'login') {
-    return <main className="auth-page login-page login-split-layout">
+  if (variant === 'login' || variant === 'signup') {
+    return <main className={`auth-page ${variant}-page ${variant}-split-layout`} data-auth-path={`/${variant}`}>
       <div className="login-image-panel" data-asset-slot="login-background-image">
         <p className="login-image-welcome">
-          Your next chapter starts with<br />the right roommate.
+          {variant === 'login'
+            ? <>Hey, good to have you back.<br />Pick up right where you left off.</>
+            : <>Your next chapter starts with<br />the right roommate.</>}
         </p>
       </div>
       <div className="login-form-panel">{card}</div>

@@ -1,6 +1,5 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
 import { AuthTransitionLink } from './auth-transition-link';
@@ -62,7 +61,7 @@ export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: '
       {signup && <label className="field">Confirm Password<span className="password-wrap"><input name="confirm" type={confirmVisible ? 'text' : 'password'} autoComplete="new-password" placeholder="1234567890" required />
         <button type="button" aria-label={confirmVisible ? 'Hide confirm password' : 'Show confirm password'} aria-pressed={confirmVisible} onClick={() => setConfirmVisible(!confirmVisible)}>{confirmVisible ? <EyeOff size={20} /> : <Eye size={20} />}</button>
       </span></label>}
-      {!signup && <Link className="forgot-link" href="/forgot-password">Forgot Password?</Link>}
+      {!signup && <AuthTransitionLink className="forgot-link" href="/forgot-password">Forgot Password?</AuthTransitionLink>}
       <button className="primary-button submit-button" disabled={busy} type="submit">{busy ? 'Please wait…' : signup ? 'Create account' : 'Login'}</button>
       <p className="switch-auth">{signup ? 'Already have an account? ' : 'Don’t have an account? '}<AuthTransitionLink href={signup ? '/login' : '/role-selection'}>{signup ? 'Login' : 'Create one'}</AuthTransitionLink></p>
     </form>
