@@ -9,17 +9,17 @@ export function LogoSlot() {
   );
 }
 export function AuthShell({ children, variant, title, subtitle }: {
-  children: React.ReactNode; variant: 'role' | 'login' | 'signup' | 'forgot' | 'reset'; title: string; subtitle: string;
+  children: React.ReactNode; variant: 'role' | 'login' | 'signup' | 'forgot' | 'otp' | 'reset'; title: string; subtitle: string;
 }) {
   const card = <section className={`auth-card ${variant}-card`}>
     <LogoSlot />
     <h1>{title}</h1><p className="auth-subtitle">{subtitle}</p>{children}
   </section>;
-  if (variant === 'role' || variant === 'forgot') {
-    return <main className={`auth-page ${variant}-page role-split-layout`} data-auth-path={variant === 'role' ? '/role-selection' : '/forgot-password'}>
+  if (variant === 'role' || variant === 'forgot' || variant === 'otp') {
+    return <main className={`auth-page ${variant}-page role-split-layout`} data-auth-path={{ role: '/role-selection', forgot: '/forgot-password', otp: '/verify-email' }[variant]}>
       <div className="role-form-panel">{card}</div>
       <div className="role-image-panel">
-        {variant === 'forgot' ? (
+        {variant === 'otp' ? null : variant === 'forgot' ? (
           <p className="login-image-welcome">Don&apos;t worry,<br />let&apos;s get you back in safely</p>
         ) : <div className="role-image-copy">
           <h2>Connecting the right people<br />with the right spaces.</h2>

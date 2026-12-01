@@ -7,14 +7,20 @@ import { useRef, type ReactNode } from 'react';
 let switching = false;
 
 type AuthLinkPath = '/login' | '/role-selection' | '/forgot-password';
-type AuthDestination = AuthLinkPath | `/signup?role=${'seeker' | 'lister'}`;
+type AuthDestination = AuthLinkPath | '/verify-email' | `/signup?role=${'seeker' | 'lister'}`;
 
-function useAuthNavigation() {
+export function useAuthNavigation() {
   const router = useRouter();
-  return (href: AuthDestination, source: HTMLElement | null, event: { preventDefault(): void }) => {
-    if (!source || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    event.preventDefault();
-    if (switching) return;
+  return (href: AuthDestination, source: HTMLElement | null, event?: { preventDefault(): void }) => {
+    if (!source || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!event) router.push(href);
+      return;
+    }
+    event?.preventDefault();
+    if (switching) {
+      if (!event) router.push(href);
+      return;
+    }
     switching = true;
     source.dataset.authSnapshot = '';
     let destination: HTMLElement | undefined;

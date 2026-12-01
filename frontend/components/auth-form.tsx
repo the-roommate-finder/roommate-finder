@@ -2,13 +2,14 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
-import { AuthTransitionLink } from './auth-transition-link';
+import { AuthTransitionLink, useAuthNavigation } from './auth-transition-link';
 import { AuthShell } from './auth-shell';
 import { PasswordStrength } from './password-strength';
 
 export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: 'signup' | 'login'; role?: 'seeker' | 'lister'; initialError?: string }) {
   const signup = mode === 'signup';
   const router = useRouter();
+  const navigate = useAuthNavigation();
   const [visible, setVisible] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -34,6 +35,7 @@ export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: '
   }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(''); setNotice('');
+    const source = event.currentTarget.closest('main');
     const data = new FormData(event.currentTarget);
     if (signup && data.get('password') !== data.get('confirm')) { setError('Your passwords must match.'); return; }
     // Special characters are ASCII punctuation, including underscores, not spaces.
@@ -43,7 +45,7 @@ export function AuthForm({ mode, role = 'seeker', initialError = '' }: { mode: '
       const address = String(data.get('email')).trim().toLowerCase();
       const body = { email: address, password: String(data.get('password')), ...(signup ? { display_name: String(data.get('name')).trim(), role } : {}) };
       const result = await request(signup ? 'register' : 'login', body);
-      if (signup) { router.push('/verify-email'); }
+      if (signup) { navigate('/verify-email', source); }
       else if (result.user?.role === 'seeker') { router.push(result.user.is_profile_complete ? '/dashboard' : '/create-profile'); router.refresh(); }
       else if (result.user?.role === 'lister') { router.push(result.user.is_profile_complete ? '/dashboard' : '/create-profile'); router.refresh(); }
       else { setNotice(`Welcome back${result.user?.display_name ? `, ${result.user.display_name}` : ''}. You’re signed in.`); }

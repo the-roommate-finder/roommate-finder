@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { Check, X } from 'lucide-react';
-import { LogoSlot } from './auth-shell';
+import { AuthShell } from './auth-shell';
 
 type VerificationMotion = 'idle' | 'collapsing' | 'checking' | 'success' | 'error' | 'expanding';
 
@@ -118,10 +118,8 @@ export function EmailVerificationForm({ email }: { email: string }) {
     finally { pending.current = false; setBusy(null); }
   }
 
-  return <main className="otp-page"><section className="otp-layout" aria-labelledby="otp-title">
-    <LogoSlot />
-    <h1 key={`title-${verified}`} id="otp-title" className={verified ? 'otp-result-enter' : undefined}>{verified ? 'Email verified' : 'OTP Confirmation'}</h1>
-    <p key={`description-${verified}`} className={`otp-description${verified ? ' otp-result-enter' : ''}`}>{verified ? 'Your email is confirmed. You’re now signed in.' : <>To keep your account secure, we’ve sent a 6 digits verification code to your email.<br />Enter the code below to continue</>}</p>
+  return <AuthShell variant="otp" title={verified ? 'Email verified' : 'OTP Confirmation'}
+    subtitle={verified ? 'Your email is confirmed. You’re now signed in.' : 'Enter the six-digit code we sent to your email.'}>
       <form className="otp-form" onSubmit={event => { event.preventDefault(); void verify(digits.join('')); }} aria-busy={!!busy}>
         <p id="otp-help" className="sr-only">Enter the six-digit code sent to {email}. Verification starts automatically after the sixth digit. You can also paste the entire code.</p>
         <fieldset className="otp-code" data-motion={motion} data-collapsed={!['idle', 'expanding'].includes(motion)} aria-describedby="otp-help"><legend className="sr-only">Email verification code</legend>
@@ -145,5 +143,5 @@ export function EmailVerificationForm({ email }: { email: string }) {
       {busy === 'verify' && ['collapsing', 'checking'].includes(motion) && <p className="otp-feedback" role="status">Verifying your code…</p>}
       {(error || notice) && <p className={`otp-feedback ${error ? 'error' : 'success'}`} role={error ? 'alert' : 'status'}>{error || notice}</p>}
     </>}
-  </section></main>;
+  </AuthShell>;
 }
