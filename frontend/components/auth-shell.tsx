@@ -19,6 +19,9 @@ export function AuthShell({ children, variant, title, subtitle }: {
     return <main className={`auth-page ${variant}-page role-split-layout`} data-auth-path={{ role: '/role-selection', forgot: '/forgot-password', otp: '/verify-email', reset: '/reset-password' }[variant]}>
       <div className="role-form-panel">{card}</div>
       <div className="role-image-panel">
+        {variant === 'otp' && (
+          <p className="login-image-welcome">Almost there.<br />A little security goes a long way.</p>
+        )}
         {variant === 'reset' && (
           <p className="login-image-welcome">A little reset. A fresh start.<br />Your journey continues here.</p>
         )}
