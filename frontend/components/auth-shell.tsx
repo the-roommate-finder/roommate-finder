@@ -19,9 +19,13 @@ export function AuthShell({ children, variant, title, subtitle }: {
     return <main className={`auth-page ${variant}-page role-split-layout`} data-auth-path={{ role: '/role-selection', forgot: '/forgot-password', otp: '/verify-email', reset: '/reset-password' }[variant]}>
       <div className="role-form-panel">{card}</div>
       <div className="role-image-panel">
-        {variant === 'otp' ? null : variant !== 'role' ? (
+        {variant === 'reset' && (
+          <p className="login-image-welcome">A little reset. A fresh start.<br />Your journey continues here.</p>
+        )}
+        {variant === 'forgot' && (
           <p className="login-image-welcome">Don&apos;t worry,<br />let&apos;s get you back in safely</p>
-        ) : <div className="role-image-copy">
+        )}
+        {variant === 'role' && <div className="role-image-copy">
           <h2>Connecting the right people<br />with the right spaces.</h2>
           <p>Your space. Your choice.</p>
         </div>}
